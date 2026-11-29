@@ -38,6 +38,8 @@ import { showStartPrompt } from "@/lib/pms/late";
 import { TREE_LINES, christmasOn } from "@/lib/garden/christmas";
 import { listPhotos } from "@/lib/walk/photos";
 import { BodyCard } from "@/components/body/BodyCard";
+import { bodyToday } from "@/lib/body/phase";
+import { PLAY_EXP, lunaScene } from "@/lib/body/lunaPlay";
 import { currentTimeOfDay } from "@/lib/game/ambience";
 import { playSfx } from "@/lib/sound/sfx";
 import type { TalkAction } from "@/data/sellyConversations";
@@ -183,6 +185,27 @@ export function HomeScreen() {
     brainRef.current = brain;
   });
   const size = layout ? Math.min(layout.w * 0.62, 250) : 240;
+
+  // 루나: today's phase picks how they play; Selly wanders over by herself now and then (home only)
+  const lunaPhase = useMemo(() => (today ? (bodyToday(appData.periodDays, today)?.phase ?? null) : null), [appData.periodDays, today]);
+  const lunaPhaseRef = useRef(lunaPhase);
+  useEffect(() => {
+    lunaPhaseRef.current = lunaPhase;
+  }, [lunaPhase]);
+  useEffect(() => {
+    brain.setFriend(() => (modeRef.current === "home" ? lunaScene(lunaPhaseRef.current) : null));
+    return () => brain.setFriend(null);
+  }, [brain.setFriend]); // eslint-disable-line react-hooks/exhaustive-deps
+  const playWithLuna = () => {
+    if (modeRef.current !== "home") return;
+    setMenuOpen(false);
+    brainRef.current.playWith(lunaScene(lunaPhase));
+    if (today && readGame().lunaPlayDate !== today) {
+      updateGame(() => ({ lunaPlayDate: today }));
+      addExp(PLAY_EXP);
+      showToast(`루나랑 놀았어요 · 성장 +${PLAY_EXP}`);
+    }
+  };
 
   useEffect(() => () => setImmersive(false), [setImmersive]);
   // transient UI must not survive the page being hidden (back/forward restores the route)
@@ -628,6 +651,8 @@ export function HomeScreen() {
             lights={lights}
             christmas={christmasOn(appData.prefs, today)}
             framePhoto={framePhoto}
+            onLunaPlay={playWithLuna}
+            lunaHidden={talking}
             onFrame={() => {
               playSfx("tap");
               router.push("/album");

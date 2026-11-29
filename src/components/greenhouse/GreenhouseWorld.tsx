@@ -36,6 +36,7 @@ const LOOK: Partial<Record<SellyState, { pose?: SellyExpression; still?: boolean
   watching: { pose: "relaxed", still: true },
   cozy: { still: true },
   cheering: { pose: "happy" },
+  playing: { pose: "happy" },
 };
 
 /** States drawn with a painted pose sprite (box-relative width; feet at 90%). */
@@ -86,9 +87,12 @@ interface Props {
   /** the latest walk photo hung on the wall (→ 산책 기록실) */
   framePhoto?: { src: string; count: number } | null;
   onFrame?: () => void;
+  /** 루나: "셀리랑 놀기", and whether she steps aside (a conversation uses her spot) */
+  onLunaPlay?: () => void;
+  lunaHidden?: boolean;
 }
 
-export function GreenhouseWorld({ layout, brain, size, breathing, haloScale, haloOpacity, onTouchSelly, onObject, moodDays, onDoor, doorGlow, finds, petals, tod, flowers, deco, decorating, activeSlot, onSlot, weather, season, lights = 0, christmas = false, onTree, framePhoto, onFrame }: Props) {
+export function GreenhouseWorld({ layout, brain, size, breathing, haloScale, haloOpacity, onTouchSelly, onObject, moodDays, onDoor, doorGlow, finds, petals, tod, flowers, deco, decorating, activeSlot, onSlot, weather, season, lights = 0, christmas = false, onTree, framePhoto, onFrame, onLunaPlay, lunaHidden }: Props) {
   const { body, state, facing, spot } = brain;
   const reduceMotion = useReducedMotion();
   // watching the rain/snow: her eyes follow the drops, slowly left and right
@@ -142,7 +146,7 @@ export function GreenhouseWorld({ layout, brain, size, breathing, haloScale, hal
       <Decorations layout={L} deco={deco} decorating={decorating} activeSlot={activeSlot} onSlot={onSlot} />
       {christmas && <ChristmasTree layout={L} disabled={breathing || decorating} onTap={() => onTree?.()} />}
       {framePhoto && <PhotoFrame layout={L} src={framePhoto.src} count={framePhoto.count} disabled={breathing || decorating} onTap={() => onFrame?.()} />}
-      <Luna layout={L} disabled={breathing || decorating} />
+      <Luna layout={L} disabled={breathing || decorating} hidden={lunaHidden} onPlay={onLunaPlay} />
       {petals && <FallingPetals />}
       <CheckinLights layout={L} n={lights} />
 

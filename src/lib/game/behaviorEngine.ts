@@ -17,7 +17,9 @@ export type SellyState =
   /** on the cushion under a blanket */
   | "cozy"
   /** delighted (the rainbow!) */
-  | "cheering";
+  | "cheering"
+  /** hopping about with Luna */
+  | "playing";
 
 export type TimeOfDay = "morning" | "day" | "evening" | "night";
 
@@ -41,7 +43,9 @@ export type ActivityKind =
   | "look_at_user"
   | "watch_window"
   | "blanket"
-  | "rainbow_joy";
+  | "rainbow_joy"
+  /** walk over to Luna and play (the scene comes from the home screen) */
+  | "visit_luna";
 
 /** the weather outside (see src/lib/garden/weather.ts) */
 export type WeatherKind = "clear" | "cloudy" | "windy" | "rain" | "snow" | "rainbow";
@@ -70,6 +74,7 @@ const MAKE: Record<ActivityKind, () => Activity> = {
   watch_window: () => ({ kind: "watch_window", goTo: "window", state: "watching", durationMs: between(10000, 16000), lineKey: "watching" }),
   blanket: () => ({ kind: "blanket", goTo: "rug", state: "cozy", durationMs: between(14000, 22000), lineKey: "cozy" }),
   rainbow_joy: () => ({ kind: "rainbow_joy", goTo: "window", state: "cheering", durationMs: between(5000, 8000), lineKey: "rainbow" }),
+  visit_luna: () => ({ kind: "visit_luna", state: "idle", durationMs: 0 }),
 };
 
 /** How the weather shifts what Selly feels like doing (multiplies the time-of-day weights). */
@@ -86,10 +91,10 @@ const BASE_EXTRA: Partial<Record<ActivityKind, number>> = { watch_window: 1, bla
 
 /** How likely each activity is, by time of day. */
 const WEIGHTS: Record<TimeOfDay, Partial<Record<ActivityKind, number>>> = {
-  morning: { sunbathe: 4, stroll: 2, visit_flowers: 2, tend_plants: 2, look_at_user: 2, sit: 1, visit_lantern: 0.5 },
-  day: { stroll: 3, visit_flowers: 3, tend_plants: 2, sunbathe: 1, look_at_user: 2, sit: 1, visit_lantern: 0.5, nap: 0.3 },
-  evening: { sit: 3, look_at_user: 2, visit_lantern: 2, visit_flowers: 1, stroll: 1, tend_plants: 0.5, nap: 1 },
-  night: { nap: 5, sit: 2, look_at_user: 1, visit_lantern: 0.7, stroll: 0.3 },
+  morning: { sunbathe: 4, stroll: 2, visit_flowers: 2, tend_plants: 2, look_at_user: 2, sit: 1, visit_lantern: 0.5, visit_luna: 1.2 },
+  day: { stroll: 3, visit_flowers: 3, tend_plants: 2, sunbathe: 1, look_at_user: 2, sit: 1, visit_lantern: 0.5, nap: 0.3, visit_luna: 1.5 },
+  evening: { sit: 3, look_at_user: 2, visit_lantern: 2, visit_flowers: 1, stroll: 1, tend_plants: 0.5, nap: 1, visit_luna: 1.5 },
+  night: { nap: 5, sit: 2, look_at_user: 1, visit_lantern: 0.7, stroll: 0.3, visit_luna: 0.4 },
 };
 
 /**

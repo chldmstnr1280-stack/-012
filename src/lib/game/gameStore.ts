@@ -55,6 +55,8 @@ export interface GameData {
   whineDates?: string[];
   /** the day "생리 시작했어 › 아직이야" was tapped (the home button stays away that day) */
   startPromptDismissed?: string;
+  /** the last day playing with Luna granted growth */
+  lunaPlayDate?: string;
   /** period starts whose "지난 주기 돌아보기" card was closed */
   recapClosed?: string[];
 }

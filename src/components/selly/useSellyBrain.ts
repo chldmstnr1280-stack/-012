@@ -10,6 +10,7 @@ import { currentWeather } from "@/lib/garden/weather";
 import { MORNING_WAKE, ambientLine } from "@/data/weatherLines";
 import { clampToFloor, randomFloorPoint, toWorld, type WorldLayout } from "@/lib/game/world";
 import type { VisitKind } from "@/lib/game/gameStore";
+import { PLAY_SPOT, cueLuna, type LunaScene } from "@/lib/body/lunaPlay";
 
 const WALK_SPEED = 72; // world px per second — an unhurried stroll
 const STEP_HZ = 2.1;
@@ -143,6 +144,13 @@ export function useSellyBrain(layoutRef: React.RefObject<WorldLayout | null>) {
     [body, reduce],
   );
 
+  /** today's scene with Luna (set by the home screen); null = not now */
+  const friend = useRef<(() => LunaScene | null) | null>(null);
+  const setFriend = useCallback((f: (() => LunaScene | null) | null) => {
+    friend.current = f;
+  }, []);
+  const playRef = useRef<(s: LunaScene) => void>(() => {});
+
   const runRef = useRef<(a: Activity) => void>(() => {});
   const next = useCallback(() => {
     if (paused.current) return;
@@ -153,6 +161,12 @@ export function useSellyBrain(layoutRef: React.RefObject<WorldLayout | null>) {
 
   const run = useCallback(
     async (act: Activity) => {
+      if (act.kind === "visit_luna") {
+        const scene = friend.current?.();
+        if (scene) playRef.current(scene);
+        else next();
+        return;
+      }
       const g = cancel();
       const L = layoutRef.current ?? undefined;
       const target = act.goTo === "random" ? randomFloorPoint(L) : act.goTo ? clampToFloor(SPOTS[act.goTo].at, L) : null;
@@ -177,6 +191,62 @@ export function useSellyBrain(layoutRef: React.RefObject<WorldLayout | null>) {
   useEffect(() => {
     runRef.current = run;
   }, [run]);
+
+  /** a few happy bounces in place (skipped for reduced motion) */
+  const bounce = useCallback(
+    (g: number, ms: number) =>
+      new Promise<boolean>((resolve) => {
+        if (reduce) {
+          const t = setTimeout(() => resolve(g === gen.current), ms);
+          timers.current.push(t);
+          return;
+        }
+        const t0 = performance.now();
+        const frame = (now: number) => {
+          if (g !== gen.current) return resolve(false);
+          const p = (now - t0) / ms;
+          if (p >= 1) {
+            body.hop.set(0);
+            return resolve(true);
+          }
+          body.hop.set(-Math.abs(Math.sin(((now - t0) / 1000) * 2.6 * Math.PI)) * 12);
+          raf.current = requestAnimationFrame(frame);
+        };
+        raf.current = requestAnimationFrame(frame);
+      }),
+    [body, reduce],
+  );
+
+  /** 루나랑 놀기: walk over to Luna, say hello, she answers, then hop together or sit close. */
+  const playWith = useCallback(
+    async (scene: LunaScene) => {
+      if (paused.current) return;
+      const g = cancel();
+      const target = clampToFloor(PLAY_SPOT, layoutRef.current ?? undefined);
+      if (Math.hypot(target.x - body.x.get(), target.y - body.y.get()) > 6) {
+        setSpot(null);
+        set("walking");
+        if (!(await moveTo(target, g))) return;
+      }
+      setSpot(null);
+      setFacing(-1);
+      set(scene.style === "hop" ? "playing" : "sitting");
+      say(scene.chat[0], 3200);
+      if (!(await wait(1700, g))) return;
+      cueLuna({ say: scene.chat[1], anim: scene.style, ms: 3600 });
+      if (scene.style === "hop") {
+        if (!(await bounce(g, 2800))) return;
+      } else if (!(await wait(2800, g))) return;
+      if (!(await wait(scene.style === "rest" ? 4000 : 1500, g))) return;
+      setFacing(0);
+      set("idle");
+      if (await wait(1500, g)) next();
+    },
+    [body, bounce, cancel, layoutRef, moveTo, next, say, set, wait],
+  );
+  useEffect(() => {
+    playRef.current = (s) => void playWith(s);
+  }, [playWith]);
 
   /** First appearance: greet the user warmly (never a guilt trip). */
   const start = useCallback(
@@ -367,7 +437,7 @@ export function useSellyBrain(layoutRef: React.RefObject<WorldLayout | null>) {
     [stopMotion],
   );
 
-  return { body, state, facing, spot, bubble, say, start, interact, walkTo, rest, leave, returnFromWalk, engage, settle, release, setBreathing };
+  return { body, state, facing, spot, bubble, say, start, interact, walkTo, rest, leave, returnFromWalk, engage, settle, release, setBreathing, playWith, setFriend };
 }
 
 export type SellyBrain = ReturnType<typeof useSellyBrain>;
