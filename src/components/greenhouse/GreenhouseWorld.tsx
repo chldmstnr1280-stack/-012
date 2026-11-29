@@ -14,6 +14,7 @@ import { DOOR_RECT } from "@/data/greenhouseWorld";
 import { TimeLighting } from "./TimeLighting";
 import { ChristmasTree } from "./ChristmasTree";
 import { PhotoFrame } from "./PhotoFrame";
+import { Luna } from "./Luna";
 import { WeatherGlass, WeatherGrade, WeatherNight, WeatherOutside } from "./weather/WeatherScene";
 import type { Season, Weather } from "@/lib/garden/weather";
 import { EMOTION_INFO, FLOWER_ASPECT, FLOWER_STAGE_NAMES, flowerArt, type Emotion } from "@/data/moodFlowers";
@@ -141,6 +142,7 @@ export function GreenhouseWorld({ layout, brain, size, breathing, haloScale, hal
       <Decorations layout={L} deco={deco} decorating={decorating} activeSlot={activeSlot} onSlot={onSlot} />
       {christmas && <ChristmasTree layout={L} disabled={breathing || decorating} onTap={() => onTree?.()} />}
       {framePhoto && <PhotoFrame layout={L} src={framePhoto.src} count={framePhoto.count} disabled={breathing || decorating} onTap={() => onFrame?.()} />}
+      <Luna layout={L} disabled={breathing || decorating} />
       {petals && <FallingPetals />}
       <CheckinLights layout={L} n={lights} />
 

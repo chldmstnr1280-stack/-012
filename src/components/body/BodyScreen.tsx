@@ -5,6 +5,7 @@ import Link from "next/link";
 import { SubPage } from "@/components/screens/SubPage";
 import { BodyScene } from "./BodyScene";
 import { BODY_NOTICE, PHASE_COPY, PHASE_ORDER, bodyToday, type BodyPhase } from "@/lib/body/phase";
+import { LUNA_COPY, LUNA_INTRO } from "@/lib/body/luna";
 import { useAppData } from "@/lib/data-store";
 import { useToday } from "@/lib/date";
 import { playSfx } from "@/lib/sound/sfx";
@@ -76,6 +77,17 @@ export function BodyScreen() {
             );
           })}
         </div>
+
+        {/* 루나 — Selly's cycle friend, in this phase's look */}
+        <section className="flex items-center gap-3 rounded-[24px] bg-[#f6f0fb] px-3 py-2.5" aria-label="루나">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img key={phase} src={LUNA_COPY[phase].img} alt="" className="h-[76px] w-[76px] shrink-0 object-contain" draggable={false} />
+          <span className="min-w-0">
+            <span className="block text-[11px] font-bold text-[#9b7bb8]">루나 · {LUNA_INTRO}</span>
+            <span className="mt-0.5 block break-keep text-[13px] font-bold leading-snug text-ink-700">{LUNA_COPY[phase].caption}</span>
+            <span className="mt-0.5 block break-keep text-[12.5px] leading-snug text-ink-500">“{LUNA_COPY[phase].line}”</span>
+          </span>
+        </section>
 
         <section className="glass rounded-[24px] px-4 py-3" aria-label="몸속 변화">
           <ul className="flex flex-col gap-2.5">
