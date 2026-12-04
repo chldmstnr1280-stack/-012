@@ -5,6 +5,7 @@ import { IMPACT_NUDGE } from "@/data/safety";
 import { analysePms } from "./analysis";
 import { heavyImpactCycles, symptomFocus, type SymptomFocus } from "./clinical";
 import { recentSpotting } from "./spotting";
+import { painNotHelpedPeriods } from "./meds";
 
 /**
  * 진료 신호등 — where the user stands, from her own records, against the
@@ -21,7 +22,7 @@ export type SignalLevel = "watch" | "consult";
 export type Department = "gyn" | "psy";
 
 export interface SignalReason {
-  id: "impact" | "pain" | "missed" | "irregular" | "long" | "heavy" | "spotting";
+  id: "impact" | "pain" | "missed" | "irregular" | "long" | "heavy" | "spotting" | "painkiller";
   text: string;
   /** which source line it rests on (LATE_SOURCES id) */
   source: "nhs-pms" | "nhs-pain" | "nhs-missed" | "nhs-irregular" | "nhs-heavy" | "nhs-ibleed";
@@ -50,6 +51,8 @@ export const SIGNAL = {
   painCycles: 2,
   /** periods (of the last 3) with any NHS heavy-period sign recorded */
   heavyPeriods: 2,
+  /** periods (of the last 3) with severe cramps the painkiller didn't help */
+  painkillerPeriods: 2,
 };
 
 const SPOTTING_WINDOW_LABEL = "3개월";
@@ -89,6 +92,11 @@ export function careSignal(data: AppData, today: DateKey): CareSignal {
   }).length;
   if (heavyIn >= SIGNAL.heavyPeriods)
     reasons.push({ id: "heavy", text: `최근 생리 ${Math.min(3, periods.length)}번 중 ${heavyIn}번, 생리량이 많을 때의 신호(1~2시간마다 교체, 큰 핏덩어리, 옷에 샘)를 기록했어요.`, source: "nhs-heavy", departments: ["gyn"] });
+
+  // NHS period pain: "severe or worse than usual, and painkillers have not helped" — recorded around 2 of the last 3 periods
+  const notHelped = painNotHelpedPeriods(data, today);
+  if (notHelped >= SIGNAL.painkillerPeriods)
+    reasons.push({ id: "painkiller", text: `생리통을 ‘심함’ 이상으로 기록한 날, 진통제로 나아지지 않았다고 기록한 생리가 최근 ${notHelped}번 있어요.`, source: "nhs-pain", departments: ["gyn"] });
 
   // NHS: "See a GP or go to a sexual health clinic if: you're bleeding between periods or after sex" — any time
   const sp = recentSpotting(data, today);

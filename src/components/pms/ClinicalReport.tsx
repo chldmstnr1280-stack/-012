@@ -11,6 +11,7 @@ import { PRE_DAYS, type CycleMemory } from "@/lib/pms/analysis";
 import { DRSP_AREA_OF } from "@/data/drspAreas";
 import { FOCUS_LABEL, symptomFocus, buildClinical, markFor, type ClinicalSummary, type Mark } from "@/lib/pms/clinical";
 import { recentSpotting } from "@/lib/pms/spotting";
+import { medsLine, medsSummary } from "@/lib/pms/meds";
 import { CONSULT_QUESTIONS, findOverlaps, overlapText } from "@/lib/nutrition/overlap";
 import { NUTRIENT_LABEL, SUPP_TIME_LABEL } from "@/data/nutrition";
 import { IS_TOSS } from "@/lib/platform";
@@ -188,6 +189,8 @@ function Paper({ s, data, today }: { s: ClinicalSummary; data: AppData; today: D
             <dd>{heavyLine(data, recentPeriods.slice(0, 3))}</dd>
             <dt className="text-[#6b6157]">생리 아닌 출혈</dt>
             <dd>{spottingLine(data, today)}</dd>
+            <dt className="text-[#6b6157]">진통제</dt>
+            <dd>{medsLine(medsSummary(data, today))}</dd>
           </dl>
         </div>
       </Section>

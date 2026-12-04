@@ -8,6 +8,7 @@ import { Check, ChevronRight } from "lucide-react";
 import { SubPage } from "@/components/screens/SubPage";
 import { PmsMoodNote } from "@/components/body/PmsMoodNote";
 import { SpottingPicker } from "@/components/pms/SpottingPicker";
+import { MedsPicker } from "@/components/pms/MedsPicker";
 import { MoodFace, MOODS } from "@/components/ui/MoodFace";
 import { DRSP_AREA_OF } from "@/data/drspAreas";
 import { FLOW_AMOUNTS, FLOW_SIGNS, SCORE_LABEL, SYMPTOM_LABEL, type Score } from "@/data/pmsSymptoms";
@@ -182,6 +183,11 @@ export function TodayRecord() {
               {more ? "자주 쓰는 것만 보기" : "증상 더 보기"}
             </button>
           )}
+        </Card>
+
+        {/* 진통제 */}
+        <Card title="진통제" aside={<span className="text-[11px] text-ink-500">먹었다면 몇 번?</span>}>
+          <MedsPicker date={today} value={day?.meds} />
         </Card>
 
         {/* 4. sleep · stress · energy */}

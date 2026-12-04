@@ -13,6 +13,7 @@ import { HelpCard } from "./HelpCard";
 import { ScoreRow } from "./ScoreRow";
 import { ContextTagPicker } from "./ContextTagPicker";
 import { SpottingPicker } from "./SpottingPicker";
+import { MedsPicker } from "./MedsPicker";
 
 /**
  * PMS daily record — built to take under 30 seconds:
@@ -28,12 +29,12 @@ export function SymptomForm({ date, isFuture }: { date: DateKey; isFuture: boole
   const [openImpact, setOpenImpact] = useState(true);
 
   const write = (next: Omit<SymptomDay, "updatedAt">) => {
-    const hasAny = next.none || Object.keys(next.scores).length || Object.keys(next.impact).length || next.sleepHours != null || !!next.note || !!next.flow || !!next.spotting;
+    const hasAny = next.none || Object.keys(next.scores).length || Object.keys(next.impact).length || next.sleepHours != null || !!next.note || !!next.flow || !!next.spotting || !!next.meds;
     if (hasAny) saveSymptoms(date, next);
     else deleteSymptoms(date);
   };
   // sleep hours and the note travel with every write (they are separate from the symptoms)
-  const extras = () => ({ ...(day?.sleepHours != null ? { sleepHours: day.sleepHours } : {}), ...(day?.note ? { note: day.note } : {}), ...(day?.flow ? { flow: day.flow } : {}), ...(day?.spotting ? { spotting: day.spotting } : {}) });
+  const extras = () => ({ ...(day?.sleepHours != null ? { sleepHours: day.sleepHours } : {}), ...(day?.note ? { note: day.note } : {}), ...(day?.flow ? { flow: day.flow } : {}), ...(day?.spotting ? { spotting: day.spotting } : {}), ...(day?.meds ? { meds: day.meds } : {}) });
   const base = (): Omit<SymptomDay, "updatedAt"> => ({ scores: { ...(day?.scores ?? {}) }, impact: { ...(day?.impact ?? {}) }, ...extras() });
   /** quick record: tap = "보통(2)", tap again = not recorded */
   const quick = (id: SymptomId) => {
@@ -176,6 +177,14 @@ export function SymptomForm({ date, isFuture }: { date: DateKey; isFuture: boole
         <section className="glass rounded-[26px] p-4" aria-label="생리 아닌 출혈">
           <p className="mb-2 text-[14px] font-bold text-ink-700">생리 아닌 출혈</p>
           <SpottingPicker date={date} value={day?.spotting} />
+        </section>
+      )}
+
+      {/* 진통제 */}
+      {!isFuture && (
+        <section className="glass rounded-[26px] p-4" aria-label="진통제">
+          <p className="mb-2 text-[14px] font-bold text-ink-700">진통제</p>
+          <MedsPicker date={date} value={day?.meds} />
         </section>
       )}
 

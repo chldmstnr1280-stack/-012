@@ -5,7 +5,7 @@ import type { Wish } from "@/lib/wish/wishes";
 import { useSyncExternalStore } from "react";
 import type { DateKey } from "./date";
 import type { Emotion } from "@/data/moodFlowers";
-import type { FlowAmount, FlowSign, ImpactId, OnsetId, Score, SymptomId } from "@/data/pmsSymptoms";
+import type { FlowAmount, FlowSign, MedDoses, MedKind, MedRelief, ImpactId, OnsetId, Score, SymptomId } from "@/data/pmsSymptoms";
 import type { ContextTagId } from "@/data/contextTags";
 import type { NutrientId, SuppTime } from "@/data/nutrition";
 import type { FoodId, MealSlot } from "@/data/foods";
@@ -54,6 +54,13 @@ export interface Spotting {
   afterSex?: true;
 }
 
+/** 진통제: taken that day (how many times, what, did it help). Device + backup file only. */
+export interface Meds {
+  doses: MedDoses;
+  kinds?: MedKind[];
+  relief?: MedRelief;
+}
+
 export interface Flow {
   amount?: FlowAmount;
   signs?: FlowSign[];
@@ -72,6 +79,8 @@ export interface SymptomDay {
   flow?: Flow;
   /** 생리 아닌 출혈 (optional; this device and the backup file only — not sent to the server) */
   spotting?: Spotting;
+  /** 진통제 (optional; this device and the backup file only — not sent to the server) */
+  meds?: Meds;
   updatedAt: number;
 }
 

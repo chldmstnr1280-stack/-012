@@ -1,8 +1,8 @@
 import { analyzeCycle } from "@/lib/cycle";
-import { deleteSymptoms, getData, saveEntry, saveSymptoms, setPeriodDays, type AppData, type ConditionKey, type Level5, type SymptomDay } from "@/lib/data-store";
+import { deleteSymptoms, getData, saveEntry, saveSymptoms, setPeriodDays, type AppData, type ConditionKey, type Level5, type Meds, type SymptomDay } from "@/lib/data-store";
 import { addDays, diffDays, type DateKey } from "@/lib/date";
 import { DRSP_ORDER } from "@/data/drspAreas";
-import type { FlowAmount, FlowSign, Score, SymptomId } from "@/data/pmsSymptoms";
+import type { FlowAmount, FlowSign, MedDoses, MedKind, MedRelief, Score, SymptomId } from "@/data/pmsSymptoms";
 
 /**
  * 오늘 기록 (30초) — one screen that writes into the records the app already
@@ -53,10 +53,10 @@ export function setCondition(date: DateKey, key: ConditionKey, v: Level5 | undef
 
 const dayOf = (date: DateKey): Omit<SymptomDay, "updatedAt"> => {
   const d = getData().symptoms[date];
-  return { scores: { ...(d?.scores ?? {}) }, impact: { ...(d?.impact ?? {}) }, ...(d?.sleepHours != null ? { sleepHours: d.sleepHours } : {}), ...(d?.note ? { note: d.note } : {}), ...(d?.flow ? { flow: d.flow } : {}), ...(d?.spotting ? { spotting: d.spotting } : {}) };
+  return { scores: { ...(d?.scores ?? {}) }, impact: { ...(d?.impact ?? {}) }, ...(d?.sleepHours != null ? { sleepHours: d.sleepHours } : {}), ...(d?.note ? { note: d.note } : {}), ...(d?.flow ? { flow: d.flow } : {}), ...(d?.spotting ? { spotting: d.spotting } : {}), ...(d?.meds ? { meds: d.meds } : {}) };
 };
 const writeDay = (date: DateKey, next: Omit<SymptomDay, "updatedAt">) => {
-  const any = next.none || Object.keys(next.scores).length || Object.keys(next.impact).length || next.sleepHours != null || !!next.note || !!next.flow || !!next.spotting;
+  const any = next.none || Object.keys(next.scores).length || Object.keys(next.impact).length || next.sleepHours != null || !!next.note || !!next.flow || !!next.spotting || !!next.meds;
   if (any) saveSymptoms(date, next);
   else deleteSymptoms(date);
 };
@@ -121,9 +121,35 @@ export function setSpotting(date: DateKey, patch: { on?: boolean; afterSex?: boo
   writeDay(date, next);
 }
 
+/**
+ * 진통제: `doses` picks how many times (tap the same again = not taken, clears all);
+ * `kind` toggles a kind; `relief` picks (tap again = clear). Kind/relief need doses (default 1).
+ */
+export function setMeds(date: DateKey, patch: { doses?: MedDoses; kind?: MedKind; relief?: MedRelief }) {
+  const next = { ...dayOf(date), none: getData().symptoms[date]?.none };
+  let cur: Meds | null = next.meds ? { ...next.meds } : null;
+  if (patch.doses != null) cur = cur?.doses === patch.doses ? null : { ...(cur ?? {}), doses: patch.doses };
+  if (patch.kind) {
+    cur = cur ?? { doses: 1 };
+    const s = new Set(cur.kinds ?? []);
+    if (s.has(patch.kind)) s.delete(patch.kind);
+    else s.add(patch.kind);
+    cur.kinds = [...s];
+    if (!cur.kinds.length) delete cur.kinds;
+  }
+  if (patch.relief) {
+    cur = cur ?? { doses: 1 };
+    if (cur.relief === patch.relief) delete cur.relief;
+    else cur.relief = patch.relief;
+  }
+  if (cur) next.meds = cur;
+  else delete next.meds;
+  writeDay(date, next);
+}
+
 /** anything recorded today through this screen (for the daily growth) */
 export function recordedToday(data: AppData, date: DateKey): boolean {
   const e = data.entries[date];
   const s = data.symptoms[date];
-  return !!(e && (e.mood != null || Object.keys(e.condition ?? {}).length)) || !!(s && (s.none || Object.keys(s.scores).length || Object.keys(s.impact).length || s.flow || s.spotting)) || data.periodDays.includes(date);
+  return !!(e && (e.mood != null || Object.keys(e.condition ?? {}).length)) || !!(s && (s.none || Object.keys(s.scores).length || Object.keys(s.impact).length || s.flow || s.spotting || s.meds)) || data.periodDays.includes(date);
 }

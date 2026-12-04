@@ -8,8 +8,9 @@ import type { LateCheck, PredictionEntry } from "@/lib/pms/late";
 import { cleanWish, mergeWishes, type Wish } from "@/lib/wish/wishes";
 import { cleanCheckIn, mergeCheckIns, type CheckIn } from "@/lib/checkin/checkin";
 import { EMOTIONS, type Emotion } from "@/data/moodFlowers";
+import { MED_DOSES, MED_KINDS, MED_RELIEF, type MedDoses, type MedKind, type MedRelief } from "@/data/pmsSymptoms";
 import { FLOW_AMOUNTS, FLOW_SIGNS, IMPACT_IDS, ONSET_IDS, SYMPTOM_IDS, type FlowAmount, type FlowSign, type OnsetId, type Score } from "@/data/pmsSymptoms";
-import type { DayTags, Flow, MealDay, PmsProfile, Spotting, Supplement, SymptomDay } from "./data-store";
+import type { DayTags, Flow, MealDay, Meds, PmsProfile, Spotting, Supplement, SymptomDay } from "./data-store";
 import { FOOD_IDS, MEAL_SLOT_IDS, type FoodId } from "@/data/foods";
 import { CONSULT_QUESTIONS } from "@/lib/nutrition/overlap";
 import { NUTRIENT_IDS, SUPP_TIME_IDS, type NutrientId, type SuppTime } from "@/data/nutrition";
@@ -177,13 +178,24 @@ export function cleanSymptomDay(v: unknown): SymptomDay | null {
   const note = typeof v.note === "string" && v.note.trim() ? v.note.trim().slice(0, 300) : undefined;
   const flow = cleanFlow(v.flow);
   const spotting = cleanSpotting(v.spotting);
-  if (!none && !Object.keys(scores).length && !Object.keys(impact).length && sleepHours == null && !note && !flow && !spotting)
+  const meds = cleanMeds(v.meds);
+  if (!none && !Object.keys(scores).length && !Object.keys(impact).length && sleepHours == null && !note && !flow && !spotting && !meds)
     return null;
   const updatedAt =
     typeof v.updatedAt === "number" && Number.isFinite(v.updatedAt)
       ? v.updatedAt
       : 0;
-  return { scores, impact, none, ...(sleepHours != null ? { sleepHours } : {}), ...(note ? { note } : {}), ...(flow ? { flow } : {}), ...(spotting ? { spotting } : {}), updatedAt };
+  return { scores, impact, none, ...(sleepHours != null ? { sleepHours } : {}), ...(note ? { note } : {}), ...(flow ? { flow } : {}), ...(spotting ? { spotting } : {}), ...(meds ? { meds } : {}), updatedAt };
+}
+
+/** 진통제: known values only; without a dose count it is dropped */
+export function cleanMeds(v: unknown): Meds | undefined {
+  if (!isObj(v)) return undefined;
+  const doses = MED_DOSES.find((d) => d.id === v.doses)?.id as MedDoses | undefined;
+  if (!doses) return undefined;
+  const kinds = Array.isArray(v.kinds) ? [...new Set(v.kinds.filter((x): x is MedKind => MED_KINDS.some((k) => k.id === x)))] : [];
+  const relief = MED_RELIEF.find((r) => r.id === v.relief)?.id as MedRelief | undefined;
+  return { doses, ...(kinds.length ? { kinds } : {}), ...(relief ? { relief } : {}) };
 }
 
 /** 생리 아닌 출혈: an object (= it happened) with only the known mark */

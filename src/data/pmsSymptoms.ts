@@ -97,3 +97,27 @@ export const FLOW_SIGNS = [
   { id: "leak", label: "옷이나 이불에 샐 정도였어" },
 ] as const;
 export type FlowSign = (typeof FLOW_SIGNS)[number]["id"];
+
+/**
+ * 진통제 기록 — what the user took (her own record; the app never suggests a
+ * medicine or a dose). Generic names only. Device + backup file only.
+ */
+export const MED_DOSES = [
+  { id: 1, label: "1번" },
+  { id: 2, label: "2번" },
+  { id: 3, label: "3번 이상" },
+] as const;
+export type MedDoses = (typeof MED_DOSES)[number]["id"];
+export const MED_KINDS = [
+  { id: "ibuprofen", label: "이부프로펜 계열" },
+  { id: "naproxen", label: "나프록센 계열" },
+  { id: "acetaminophen", label: "아세트아미노펜 계열" },
+  { id: "other", label: "다른 약·잘 모르겠어요" },
+] as const;
+export type MedKind = (typeof MED_KINDS)[number]["id"];
+export const MED_RELIEF = [
+  { id: "yes", label: "나아졌어요" },
+  { id: "some", label: "조금" },
+  { id: "no", label: "안 나아졌어요" },
+] as const;
+export type MedRelief = (typeof MED_RELIEF)[number]["id"];
