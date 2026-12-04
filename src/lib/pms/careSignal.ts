@@ -4,6 +4,7 @@ import { addDays, diffDays, type DateKey } from "@/lib/date";
 import { IMPACT_NUDGE } from "@/data/safety";
 import { analysePms } from "./analysis";
 import { heavyImpactCycles, symptomFocus, type SymptomFocus } from "./clinical";
+import { recentSpotting } from "./spotting";
 
 /**
  * 진료 신호등 — where the user stands, from her own records, against the
@@ -20,10 +21,10 @@ export type SignalLevel = "watch" | "consult";
 export type Department = "gyn" | "psy";
 
 export interface SignalReason {
-  id: "impact" | "pain" | "missed" | "irregular" | "long" | "heavy";
+  id: "impact" | "pain" | "missed" | "irregular" | "long" | "heavy" | "spotting";
   text: string;
   /** which source line it rests on (LATE_SOURCES id) */
-  source: "nhs-pms" | "nhs-pain" | "nhs-missed" | "nhs-irregular" | "nhs-heavy";
+  source: "nhs-pms" | "nhs-pain" | "nhs-missed" | "nhs-irregular" | "nhs-heavy" | "nhs-ibleed";
   departments: Department[];
 }
 
@@ -50,6 +51,8 @@ export const SIGNAL = {
   /** periods (of the last 3) with any NHS heavy-period sign recorded */
   heavyPeriods: 2,
 };
+
+const SPOTTING_WINDOW_LABEL = "3개월";
 
 export function careSignal(data: AppData, today: DateKey): CareSignal {
   const days = (data.periodDays ?? []).filter((d) => d <= today);
@@ -87,6 +90,16 @@ export function careSignal(data: AppData, today: DateKey): CareSignal {
   if (heavyIn >= SIGNAL.heavyPeriods)
     reasons.push({ id: "heavy", text: `최근 생리 ${Math.min(3, periods.length)}번 중 ${heavyIn}번, 생리량이 많을 때의 신호(1~2시간마다 교체, 큰 핏덩어리, 옷에 샘)를 기록했어요.`, source: "nhs-heavy", departments: ["gyn"] });
 
+  // NHS: "See a GP or go to a sexual health clinic if: you're bleeding between periods or after sex" — any time
+  const sp = recentSpotting(data, today);
+  if (sp.days.length)
+    reasons.push({
+      id: "spotting",
+      text: `최근 ${SPOTTING_WINDOW_LABEL} 안에 생리가 아닌 날 출혈을 ${sp.days.length}일 기록했어요${sp.afterSex.length ? `(관계 후 ${sp.afterSex.length}일)` : ""}. 대개 심각하지 않지만 확인을 받아 보라고 안내해요.`,
+      source: "nhs-ibleed",
+      departments: ["gyn"],
+    });
+
   const departments = [...new Set(reasons.flatMap((r) => r.departments))];
   return {
     level: reasons.length ? "consult" : "watch",
@@ -98,7 +111,8 @@ export function careSignal(data: AppData, today: DateKey): CareSignal {
 }
 
 /** Signs to check herself — "바로 진료" — each from a source the app keeps (LATE_SOURCES). */
-export const URGENT_SIGNS: { text: string; source: "nhs-pain" | "nhs-ectopic" }[] = [
+export const URGENT_SIGNS: { text: string; source: "nhs-pain" | "nhs-ectopic" | "nhs-ibleed" }[] = [
   { text: "생리통이나 아랫배 통증이 아주 심하거나 평소보다 심한데, 진통제로도 나아지지 않을 때 → 빨리 진료를 받아 보세요.", source: "nhs-pain" },
+  { text: "최근 생리를 건너뛰었는데 평소와 다른 출혈이 있고, 배(아랫배 포함) 어디든 아플 때 → 되도록 빨리(당일) 진료를 받아 보세요.", source: "nhs-ibleed" },
   { text: "임신 가능성이 있는데 갑자기 찌르듯 심한 배 통증과 심한 어지럼·실신이 함께 올 때 → 바로 119 또는 응급실로 가 주세요.", source: "nhs-ectopic" },
 ];

@@ -48,6 +48,12 @@ export interface DailyLog {
  * never "no symptoms". "No symptoms" is an explicit `none: true` entry.
  */
 /** 생리 양: how it felt, and which of the NHS heavy-period signs happened that day */
+/** 생리 아닌 출혈(점 출혈) on a day that is not a period day. Presence = it happened. Device + backup file only. */
+export interface Spotting {
+  /** it came after sex (NHS: "bleeding between periods or after sex") */
+  afterSex?: true;
+}
+
 export interface Flow {
   amount?: FlowAmount;
   signs?: FlowSign[];
@@ -64,6 +70,8 @@ export interface SymptomDay {
   note?: string;
   /** 생리 양 on a period day (optional; this device and the backup file only — not sent to the server) */
   flow?: Flow;
+  /** 생리 아닌 출혈 (optional; this device and the backup file only — not sent to the server) */
+  spotting?: Spotting;
   updatedAt: number;
 }
 

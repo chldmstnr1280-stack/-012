@@ -10,6 +10,7 @@ import { setConsult, useAppData, type AppData, type Supplement } from "@/lib/dat
 import { PRE_DAYS, type CycleMemory } from "@/lib/pms/analysis";
 import { DRSP_AREA_OF } from "@/data/drspAreas";
 import { FOCUS_LABEL, symptomFocus, buildClinical, markFor, type ClinicalSummary, type Mark } from "@/lib/pms/clinical";
+import { recentSpotting } from "@/lib/pms/spotting";
 import { CONSULT_QUESTIONS, findOverlaps, overlapText } from "@/lib/nutrition/overlap";
 import { NUTRIENT_LABEL, SUPP_TIME_LABEL } from "@/data/nutrition";
 import { IS_TOSS } from "@/lib/platform";
@@ -185,6 +186,8 @@ function Paper({ s, data, today }: { s: ClinicalSummary; data: AppData; today: D
             <dd>{contra ? CONTRA[contra] : "응답 없음"}</dd>
             <dt className="text-[#6b6157]">생리량 많음 신호</dt>
             <dd>{heavyLine(data, recentPeriods.slice(0, 3))}</dd>
+            <dt className="text-[#6b6157]">생리 아닌 출혈</dt>
+            <dd>{spottingLine(data, today)}</dd>
           </dl>
         </div>
       </Section>
@@ -516,6 +519,14 @@ function SupplementSection({ data, today }: { data: AppData; today: DateKey }) {
       <p className="mt-1 text-[9.5px] text-[#6b6157]">영양제 이름·성분은 사용자가 직접 입력·선택한 것이며, 앱은 영양제를 추천하지 않습니다.</p>
     </Section>
   );
+}
+
+/** 생리 아닌 출혈 in the last 3 months: count, dates, how many after sex */
+function spottingLine(data: AppData, today: DateKey): string {
+  const sp = recentSpotting(data, today);
+  if (!sp.days.length) return "최근 3개월 기록 없음";
+  const dates = sp.days.map((d) => `${Number(d.slice(5, 7))}/${Number(d.slice(8))}`).join(", ");
+  return `최근 3개월 ${sp.days.length}일 (${dates})${sp.afterSex.length ? ` · 관계 후 ${sp.afterSex.length}일` : ""}`;
 }
 
 /** 생리량 많음 신호: in how many of these periods any NHS heavy-period sign was recorded */

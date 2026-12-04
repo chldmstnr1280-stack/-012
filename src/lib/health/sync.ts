@@ -102,9 +102,9 @@ async function uploadAll(uid: string) {
   }
 }
 
-/** A newer server copy replaces the day, but sleep hours and the note never go to the server: keep this device's copy. */
+/** A newer server copy replaces the day, but sleep hours, the note, flow and spotting never go to the server: keep this device's copy. */
 export function mergeRemoteDay(local: SymptomDay | undefined, remote: SymptomDay): SymptomDay {
-  return { ...remote, ...(local?.sleepHours != null ? { sleepHours: local.sleepHours } : {}), ...(local?.note ? { note: local.note } : {}), ...(local?.flow ? { flow: local.flow } : {}) };
+  return { ...remote, ...(local?.sleepHours != null ? { sleepHours: local.sleepHours } : {}), ...(local?.note ? { note: local.note } : {}), ...(local?.flow ? { flow: local.flow } : {}), ...(local?.spotting ? { spotting: local.spotting } : {}) };
 }
 
 /** Merge server records into the device: newer symptom day wins; period days are united. */

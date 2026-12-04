@@ -9,7 +9,7 @@ import { cleanWish, mergeWishes, type Wish } from "@/lib/wish/wishes";
 import { cleanCheckIn, mergeCheckIns, type CheckIn } from "@/lib/checkin/checkin";
 import { EMOTIONS, type Emotion } from "@/data/moodFlowers";
 import { FLOW_AMOUNTS, FLOW_SIGNS, IMPACT_IDS, ONSET_IDS, SYMPTOM_IDS, type FlowAmount, type FlowSign, type OnsetId, type Score } from "@/data/pmsSymptoms";
-import type { DayTags, Flow, MealDay, PmsProfile, Supplement, SymptomDay } from "./data-store";
+import type { DayTags, Flow, MealDay, PmsProfile, Spotting, Supplement, SymptomDay } from "./data-store";
 import { FOOD_IDS, MEAL_SLOT_IDS, type FoodId } from "@/data/foods";
 import { CONSULT_QUESTIONS } from "@/lib/nutrition/overlap";
 import { NUTRIENT_IDS, SUPP_TIME_IDS, type NutrientId, type SuppTime } from "@/data/nutrition";
@@ -176,13 +176,20 @@ export function cleanSymptomDay(v: unknown): SymptomDay | null {
       : undefined;
   const note = typeof v.note === "string" && v.note.trim() ? v.note.trim().slice(0, 300) : undefined;
   const flow = cleanFlow(v.flow);
-  if (!none && !Object.keys(scores).length && !Object.keys(impact).length && sleepHours == null && !note && !flow)
+  const spotting = cleanSpotting(v.spotting);
+  if (!none && !Object.keys(scores).length && !Object.keys(impact).length && sleepHours == null && !note && !flow && !spotting)
     return null;
   const updatedAt =
     typeof v.updatedAt === "number" && Number.isFinite(v.updatedAt)
       ? v.updatedAt
       : 0;
-  return { scores, impact, none, ...(sleepHours != null ? { sleepHours } : {}), ...(note ? { note } : {}), ...(flow ? { flow } : {}), updatedAt };
+  return { scores, impact, none, ...(sleepHours != null ? { sleepHours } : {}), ...(note ? { note } : {}), ...(flow ? { flow } : {}), ...(spotting ? { spotting } : {}), updatedAt };
+}
+
+/** 생리 아닌 출혈: an object (= it happened) with only the known mark */
+export function cleanSpotting(v: unknown): Spotting | undefined {
+  if (!isObj(v)) return undefined;
+  return v.afterSex === true ? { afterSex: true } : {};
 }
 
 /** 생리 양: a known amount and known signs only */

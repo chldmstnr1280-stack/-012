@@ -12,7 +12,7 @@
  * before a public launch.
  */
 export interface LateSource {
-  id: "nhs-missed" | "nhs-test" | "nhs-ectopic" | "nhs-pain" | "nhs-irregular" | "nhs-pms" | "nhs-heavy";
+  id: "nhs-missed" | "nhs-test" | "nhs-ectopic" | "nhs-pain" | "nhs-irregular" | "nhs-pms" | "nhs-heavy" | "nhs-ibleed" | "nhs-pmb";
   org: string;
   title: string;
   url: string;
@@ -27,6 +27,8 @@ export const LATE_SOURCES: Record<LateSource["id"], LateSource> = {
   "nhs-pain": { id: "nhs-pain", org: "NHS", title: "Period pain", url: "https://www.nhs.uk/symptoms/period-pain/", sourceReviewed: "2026-03-18 (다음 검토 2029-03-18)", accessed: "2026-11-17" },
   "nhs-irregular": { id: "nhs-irregular", org: "NHS", title: "Irregular periods", url: "https://www.nhs.uk/symptoms/irregular-periods/", sourceReviewed: "2026-06-26", accessed: "2026-11-17" },
   "nhs-heavy": { id: "nhs-heavy", org: "NHS", title: "Heavy periods", url: "https://www.nhs.uk/conditions/heavy-periods/", sourceReviewed: "2024-09-19", accessed: "2026-11-26" },
+  "nhs-ibleed": { id: "nhs-ibleed", org: "NHS", title: "Vaginal bleeding between periods or after sex", url: "https://www.nhs.uk/symptoms/vaginal-bleeding-between-periods-or-after-sex/", sourceReviewed: "2024-08-13 (다음 검토 2027-08-13)", accessed: "2026-12-04" },
+  "nhs-pmb": { id: "nhs-pmb", org: "NHS", title: "Postmenopausal bleeding", url: "https://www.nhs.uk/symptoms/post-menopausal-bleeding/", sourceReviewed: "2026-09-24 (다음 검토 2029-09-24)", accessed: "2026-12-04" },
   "nhs-pms": { id: "nhs-pms", org: "NHS", title: "PMS (premenstrual syndrome)", url: "https://www.nhs.uk/conditions/pre-menstrual-syndrome/", sourceReviewed: "2024-06-18 (다음 검토 2027-06-18)", accessed: "2026-11-05" },
 };
 
@@ -100,12 +102,16 @@ export const LATE_CARDS: InfoCard[] = [
       "생리가 7일보다 길게 이어지거나, 생리 사이에 출혈이 있을 때",
       "생리통이 더 심해졌거나 평소 일상을 못 할 정도일 때 — 통증이 심하거나 평소보다 심한데 진통제로도 나아지지 않으면 빨리 진료를 받으세요.",
       "생리 전 증상이 생활 습관을 바꿔도 나아지지 않거나, 일상생활에 영향을 줄 때",
+      "생리가 아닌 날이나 관계 후에 출혈이 있을 때 — 원인이 여러 가지이고 대개 심각하지 않지만, 꼭 확인을 받으라고 안내해요. 산부인과에서 상담할 수 있어요.",
+      "완경 뒤에 출혈이 있을 때 — 양이 적거나 한 번뿐이어도 진료를 받으라고 안내해요.",
     ],
     sources: [
       { id: "nhs-missed", quote: "See a GP if: you've missed your period 3 times in a row · … · you've missed your period and have other symptoms like weight gain or weight loss, tiredness, hair growth on your face, and dry or oily skin · your periods have become irregular" },
       { id: "nhs-irregular", quote: "speak to a GP if your periods are irregular or your normal pattern of periods changes. … See a GP if: … your periods last longer than 7 days · … · you have bleeding between periods" },
       { id: "nhs-pain", quote: "Ask for an urgent GP appointment or get help from NHS 111 if: your pelvic pain or period pain is severe or worse than usual, and painkillers have not helped … See a GP if: your periods become more painful, heavier or irregular · your period pain is stopping you doing your usual daily activities" },
       { id: "nhs-pms", quote: "See a GP if: … lifestyle changes have not helped · your symptoms are affecting your daily life" },
+      { id: "nhs-ibleed", quote: "Bleeding from your vagina between periods or after sex can have a lot of different causes. It's not usually serious, but always get it checked by a doctor. … See a GP or go to a sexual health clinic if: you're bleeding between periods or after sex" },
+      { id: "nhs-pmb", quote: "Postmenopausal bleeding is bleeding from the vagina that happens after your menopause. … See a GP if: you've noticed bleeding from your vagina after your menopause, even if it's only a small amount or it's only happened once" },
     ],
     action: { href: "/report/clinical", label: "진료용 요약 만들기" },
     review: "pending",

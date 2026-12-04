@@ -12,6 +12,7 @@ import { HEAVY_DAY } from "@/data/safety";
 import { HelpCard } from "./HelpCard";
 import { ScoreRow } from "./ScoreRow";
 import { ContextTagPicker } from "./ContextTagPicker";
+import { SpottingPicker } from "./SpottingPicker";
 
 /**
  * PMS daily record — built to take under 30 seconds:
@@ -27,12 +28,12 @@ export function SymptomForm({ date, isFuture }: { date: DateKey; isFuture: boole
   const [openImpact, setOpenImpact] = useState(true);
 
   const write = (next: Omit<SymptomDay, "updatedAt">) => {
-    const hasAny = next.none || Object.keys(next.scores).length || Object.keys(next.impact).length || next.sleepHours != null || !!next.note || !!next.flow;
+    const hasAny = next.none || Object.keys(next.scores).length || Object.keys(next.impact).length || next.sleepHours != null || !!next.note || !!next.flow || !!next.spotting;
     if (hasAny) saveSymptoms(date, next);
     else deleteSymptoms(date);
   };
   // sleep hours and the note travel with every write (they are separate from the symptoms)
-  const extras = () => ({ ...(day?.sleepHours != null ? { sleepHours: day.sleepHours } : {}), ...(day?.note ? { note: day.note } : {}), ...(day?.flow ? { flow: day.flow } : {}) });
+  const extras = () => ({ ...(day?.sleepHours != null ? { sleepHours: day.sleepHours } : {}), ...(day?.note ? { note: day.note } : {}), ...(day?.flow ? { flow: day.flow } : {}), ...(day?.spotting ? { spotting: day.spotting } : {}) });
   const base = (): Omit<SymptomDay, "updatedAt"> => ({ scores: { ...(day?.scores ?? {}) }, impact: { ...(day?.impact ?? {}) }, ...extras() });
   /** quick record: tap = "보통(2)", tap again = not recorded */
   const quick = (id: SymptomId) => {
@@ -167,6 +168,14 @@ export function SymptomForm({ date, isFuture }: { date: DateKey; isFuture: boole
             })}
           </div>
           <p className="mt-2 text-[10.5px] leading-relaxed text-ink-300">NHS가 ‘생리량이 많을 수 있는 경우’로 소개하는 세 가지예요. 진단이 아니에요. 이 기기에만 저장돼요. ⚠️ 전문가 검토 전</p>
+        </section>
+      )}
+
+      {/* 생리 아닌 출혈 — not on a period day */}
+      {!isPeriod && !isFuture && (
+        <section className="glass rounded-[26px] p-4" aria-label="생리 아닌 출혈">
+          <p className="mb-2 text-[14px] font-bold text-ink-700">생리 아닌 출혈</p>
+          <SpottingPicker date={date} value={day?.spotting} />
         </section>
       )}
 

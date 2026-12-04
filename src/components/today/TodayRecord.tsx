@@ -7,6 +7,7 @@ import { motion } from "motion/react";
 import { Check, ChevronRight } from "lucide-react";
 import { SubPage } from "@/components/screens/SubPage";
 import { PmsMoodNote } from "@/components/body/PmsMoodNote";
+import { SpottingPicker } from "@/components/pms/SpottingPicker";
 import { MoodFace, MOODS } from "@/components/ui/MoodFace";
 import { DRSP_AREA_OF } from "@/data/drspAreas";
 import { FLOW_AMOUNTS, FLOW_SIGNS, SCORE_LABEL, SYMPTOM_LABEL, type Score } from "@/data/pmsSymptoms";
@@ -99,6 +100,11 @@ export function TodayRecord() {
                   );
                 })}
               </div>
+            </div>
+          )}
+          {!onPeriod && (
+            <div className="mt-2">
+              <SpottingPicker date={today} value={day?.spotting} />
             </div>
           )}
         </Card>

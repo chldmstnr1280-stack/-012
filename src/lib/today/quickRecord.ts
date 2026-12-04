@@ -53,10 +53,10 @@ export function setCondition(date: DateKey, key: ConditionKey, v: Level5 | undef
 
 const dayOf = (date: DateKey): Omit<SymptomDay, "updatedAt"> => {
   const d = getData().symptoms[date];
-  return { scores: { ...(d?.scores ?? {}) }, impact: { ...(d?.impact ?? {}) }, ...(d?.sleepHours != null ? { sleepHours: d.sleepHours } : {}), ...(d?.note ? { note: d.note } : {}), ...(d?.flow ? { flow: d.flow } : {}) };
+  return { scores: { ...(d?.scores ?? {}) }, impact: { ...(d?.impact ?? {}) }, ...(d?.sleepHours != null ? { sleepHours: d.sleepHours } : {}), ...(d?.note ? { note: d.note } : {}), ...(d?.flow ? { flow: d.flow } : {}), ...(d?.spotting ? { spotting: d.spotting } : {}) };
 };
 const writeDay = (date: DateKey, next: Omit<SymptomDay, "updatedAt">) => {
-  const any = next.none || Object.keys(next.scores).length || Object.keys(next.impact).length || next.sleepHours != null || !!next.note || !!next.flow;
+  const any = next.none || Object.keys(next.scores).length || Object.keys(next.impact).length || next.sleepHours != null || !!next.note || !!next.flow || !!next.spotting;
   if (any) saveSymptoms(date, next);
   else deleteSymptoms(date);
 };
@@ -105,9 +105,25 @@ export function setFlow(date: DateKey, patch: { amount?: FlowAmount; sign?: Flow
   writeDay(date, next);
 }
 
+/** 생리 아닌 출혈: `on` toggles it; `afterSex` toggles the "after sex" mark (and turns it on) */
+export function setSpotting(date: DateKey, patch: { on?: boolean; afterSex?: boolean }) {
+  const next = { ...dayOf(date), none: getData().symptoms[date]?.none };
+  let cur = next.spotting ? { ...next.spotting } : null;
+  if (patch.on === false) cur = null;
+  else if (patch.on === true) cur = cur ?? {};
+  if (patch.afterSex != null) {
+    cur = cur ?? {};
+    if (patch.afterSex) cur.afterSex = true;
+    else delete cur.afterSex;
+  }
+  if (cur) next.spotting = cur;
+  else delete next.spotting;
+  writeDay(date, next);
+}
+
 /** anything recorded today through this screen (for the daily growth) */
 export function recordedToday(data: AppData, date: DateKey): boolean {
   const e = data.entries[date];
   const s = data.symptoms[date];
-  return !!(e && (e.mood != null || Object.keys(e.condition ?? {}).length)) || !!(s && (s.none || Object.keys(s.scores).length || Object.keys(s.impact).length || s.flow)) || data.periodDays.includes(date);
+  return !!(e && (e.mood != null || Object.keys(e.condition ?? {}).length)) || !!(s && (s.none || Object.keys(s.scores).length || Object.keys(s.impact).length || s.flow || s.spotting)) || data.periodDays.includes(date);
 }

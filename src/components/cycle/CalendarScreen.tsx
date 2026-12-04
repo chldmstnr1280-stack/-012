@@ -40,6 +40,7 @@ export function CalendarScreen() {
   const info = useMemo(() => analyzeCycle(data.periodDays, today), [data.periodDays, today]);
   const periodSet = useMemo(() => new Set(data.periodDays), [data.periodDays]);
   const recorded = useMemo(() => new Set(Object.keys(data.entries)), [data.entries]);
+  const spotting = useMemo(() => new Set(Object.keys(data.symptoms).filter((k) => data.symptoms[k]?.spotting)), [data.symptoms]);
   const symptomMax = useMemo(
     () => new Map(
         Object.entries(data.symptoms)
@@ -93,6 +94,7 @@ export function CalendarScreen() {
                       recorded={recorded}
                       symptomMax={symptomMax}
                       pmsWindow={pmsWindow}
+                      spotting={spotting}
                       onSelect={setSelected}
                     />
                     <CurrentCycleCard info={info} today={today} link={lifestyleLink(data, today)} />

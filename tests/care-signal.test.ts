@@ -3,6 +3,7 @@ import { careSignal, URGENT_SIGNS } from "../src/lib/pms/careSignal";
 import { showStartPrompt } from "../src/lib/pms/late";
 import { addDays } from "../src/lib/date";
 import type { AppData } from "../src/lib/data-store";
+import { LATE_SOURCES } from "../src/data/lateCycle";
 
 let fail = 0;
 const ok = (c: boolean, m: string) => {
@@ -54,7 +55,7 @@ s = careSignal({ ...base, periodDays: [...starts.slice(0, 3).flatMap((x) => peri
 ok(s.reasons.some((r) => r.id === "long"), "7 long period");
 
 // 8. urgent signs are listed, never computed
-ok(URGENT_SIGNS.length >= 2 && URGENT_SIGNS.every((u) => u.source === "nhs-pain" || u.source === "nhs-ectopic"), "8 urgent signs sourced");
+ok(URGENT_SIGNS.length >= 2 && URGENT_SIGNS.every((u) => u.source in LATE_SOURCES), "8 urgent signs sourced");
 const banned = /진단|치료|우울증|불안장애|질환입니다|병입니다/;
 ok(![...URGENT_SIGNS.map((u) => u.text)].some((t) => banned.test(t)), "8 no diagnosis words");
 

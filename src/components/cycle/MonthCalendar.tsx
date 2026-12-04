@@ -20,6 +20,7 @@ export function MonthCalendar({
   recorded,
   symptomMax,
   pmsWindow,
+  spotting,
   onSelect,
 }: {
   cursor: MonthCursor;
@@ -32,6 +33,8 @@ export function MonthCalendar({
   symptomMax: Map<DateKey, number>;
   /** reference-only expected pre-period window (needs ≥ 2 analysed cycles) */
   pmsWindow: Set<DateKey>;
+  /** 생리 아닌 출혈 days */
+  spotting?: Set<DateKey>;
   onSelect: (d: DateKey) => void;
 }) {
   const first = new Date(cursor.year, cursor.month, 1);
@@ -84,8 +87,10 @@ export function MonthCalendar({
           const sym = symptomMax.get(k);
           const pms = pmsWindow.has(k) && !isPeriod && !predicted;
           const day = Number(k.slice(8));
+          const spot = !isPeriod && !!spotting?.has(k);
           const status = [
             isPeriod && "생리일",
+            spot && "생리 아닌 출혈",
             predicted && "생리 예정일",
             ovulation && "배란 예정일",
             pms && "PMS 예상 기간(참고)",
@@ -133,6 +138,7 @@ export function MonthCalendar({
                   style={{ background: INTENSITY_FILL[sym], boxShadow: `inset 0 0 0 1px ${INTENSITY_EDGE[sym]}` }}
                 />
               )}
+              {spot && <span aria-hidden className="absolute left-[4px] top-[2px] h-[7px] w-[5px] rounded-[50%_50%_50%_50%/60%_60%_40%_40%] bg-[#d9616f]" />}
               {recorded.has(k) && <span className="absolute bottom-0 h-[5px] w-[5px] rounded-full bg-sage-500" aria-hidden />}
             </button>
           );
@@ -145,6 +151,7 @@ export function MonthCalendar({
         <Legend swatch={<span className="h-3 w-3 rounded-full" style={{ boxShadow: `inset 0 0 0 2px ${C.ovulation}` }} />} label="배란 예정일(예측)" />
         <Legend swatch={<span className="h-3 w-3 rounded-full" style={{ border: `1.5px dashed ${C.period}` }} />} label="예정일" />
         <Legend swatch={<span className="h-[5px] w-[5px] rounded-full bg-sage-500" />} label="기록" />
+        {!!spotting?.size && <Legend swatch={<span className="h-[7px] w-[5px] rounded-[50%_50%_50%_50%/60%_60%_40%_40%] bg-[#d9616f]" />} label="생리 아닌 출혈" />}
         <Legend
           swatch={<span className="h-2 w-2 rounded-full" style={{ background: INTENSITY_FILL[3], boxShadow: `inset 0 0 0 1px ${INTENSITY_EDGE[3]}` }} />}
           label="증상"
