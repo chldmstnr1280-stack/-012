@@ -1,8 +1,9 @@
-import { analyzeCycle, type CycleInfo } from "@/lib/cycle";
+import { type CycleInfo } from "@/lib/cycle";
 import { getData, setData, type AppData } from "@/lib/data-store";
 import { addDays, diffDays, type DateKey } from "@/lib/date";
 import { analysePms } from "@/lib/pms/analysis";
 import { forecastPms, type PmsForecast } from "@/lib/pms/forecast";
+import { cycleFor } from "@/lib/pms/lifeStage";
 
 /**
  * 이번 달 나의 리듬 — the month laid out around the user's own cycle, so the
@@ -32,7 +33,7 @@ export interface Rhythm {
 }
 
 export function rhythmOf(data: AppData, today: DateKey): Rhythm {
-  const info = analyzeCycle(data.periodDays, today);
+  const info = cycleFor(data, today);
   const fc = forecastPms(data, info, analysePms(data.periodDays, data.symptoms, today, info.nextStart));
   const pms = new Set<DateKey>();
   const windows: Rhythm["windows"] = [];

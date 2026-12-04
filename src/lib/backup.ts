@@ -358,6 +358,10 @@ export function parseBackup(
     cycleContext.hormonalContraception = raw.cycleContext
       .hormonalContraception as "yes" | "no" | "unsure";
   }
+  if (isObj(raw.cycleContext) && ["cycling", "peri", "post", "unsure"].includes(raw.cycleContext.lifeStage as string)) {
+    cycleContext.lifeStage = raw.cycleContext.lifeStage as NonNullable<ParsedBackup["cycleContext"]["lifeStage"]>;
+    if (typeof raw.cycleContext.lifeStageAt === "string" && /^\d{4}-\d{2}-\d{2}$/.test(raw.cycleContext.lifeStageAt)) cycleContext.lifeStageAt = raw.cycleContext.lifeStageAt;
+  }
   return {
     ok: true,
     data: { entries, periodDays, progress, daily, symptoms, cycleContext, dayTags, pmsProfile, cycleRecaps, water, supplements, suppLog, meals, consult, ...(wishes.length ? { wishes } : {}), ...(checkins.length ? { checkins } : {}), ...(careLog.length ? { careLog } : {}), ...(lateChecks.length ? { lateChecks } : {}), ...(predictionLog.length ? { predictionLog } : {}), ...(letterItems.length ? { letterBox: { items: letterItems } } : {}), ...(Object.keys(cleanPlan(raw.plan)).length ? { plan: cleanPlan(raw.plan) } : {}), ...(cleanKindLog(raw.kindLog).length ? { kindLog: cleanKindLog(raw.kindLog) } : {}), ...(cleanBreathLog(raw.breathLog).length ? { breathLog: cleanBreathLog(raw.breathLog) } : {}) },

@@ -21,6 +21,7 @@ import { SoundCard } from "./SoundCard";
 import { AmbienceCard } from "./AmbienceCard";
 import { HealthSyncCard } from "./HealthSyncCard";
 import { IS_TOSS } from "@/lib/platform";
+import { LIFE_STAGES } from "@/lib/pms/lifeStage";
 
 export function SettingsScreen() {
   const data = useAppData();
@@ -78,6 +79,14 @@ export function SettingsScreen() {
             <span className="text-[12px] font-normal text-ink-500">엽서 · 구경 링크 →</span>
           </Link>
           )}
+
+          <Link
+            href="/calendar?tab=analysis"
+            className="glass flex items-center justify-between rounded-[22px] px-4 py-3.5 text-[14.5px] font-bold text-ink-700 active:scale-[0.99]"
+          >
+            <span>🌙 나의 시기</span>
+            <span className="text-[12px] font-normal text-ink-500">{LIFE_STAGES.find((x) => x.id === data.cycleContext?.lifeStage)?.label ?? "선택 안 함"} →</span>
+          </Link>
 
           <AmbienceCard />
 

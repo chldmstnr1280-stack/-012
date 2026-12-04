@@ -10,7 +10,6 @@ import { useEffect, useMemo, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { SubPage } from "@/components/screens/SubPage";
 import { SegmentedTabs } from "@/components/ui/SegmentedTabs";
-import { analyzeCycle } from "@/lib/cycle";
 import { analysePms, hasSymptomRecord } from "@/lib/pms/analysis";
 import { forecastPms } from "@/lib/pms/forecast";
 import { addDays, fromKey, useToday, type DateKey } from "@/lib/date";
@@ -20,6 +19,7 @@ import { MonthCalendar, type MonthCursor } from "./MonthCalendar";
 import { CurrentCycleCard } from "./CurrentCycleCard";
 import { CycleAnalysis } from "./CycleAnalysis";
 import { DaySheet } from "./DaySheet";
+import { cycleFor } from "@/lib/pms/lifeStage";
 
 type Tab = "calendar" | "rhythm" | "analysis";
 
@@ -37,7 +37,7 @@ export function CalendarScreen() {
   const [cursor, setCursor] = useState<MonthCursor | null>(null);
   const [selected, setSelected] = useState<DateKey | null>(null);
 
-  const info = useMemo(() => analyzeCycle(data.periodDays, today), [data.periodDays, today]);
+  const info = useMemo(() => cycleFor(data, today), [data, today]);
   const periodSet = useMemo(() => new Set(data.periodDays), [data.periodDays]);
   const recorded = useMemo(() => new Set(Object.keys(data.entries)), [data.entries]);
   const spotting = useMemo(() => new Set(Object.keys(data.symptoms).filter((k) => data.symptoms[k]?.spotting)), [data.symptoms]);

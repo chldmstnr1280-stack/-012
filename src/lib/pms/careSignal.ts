@@ -6,6 +6,7 @@ import { analysePms } from "./analysis";
 import { heavyImpactCycles, symptomFocus, type SymptomFocus } from "./clinical";
 import { recentSpotting } from "./spotting";
 import { painNotHelpedPeriods } from "./meds";
+import { postBleedDays, stageOf } from "./lifeStage";
 
 /**
  * 진료 신호등 — where the user stands, from her own records, against the
@@ -22,10 +23,10 @@ export type SignalLevel = "watch" | "consult";
 export type Department = "gyn" | "psy";
 
 export interface SignalReason {
-  id: "impact" | "pain" | "missed" | "irregular" | "long" | "heavy" | "spotting" | "painkiller";
+  id: "impact" | "pain" | "missed" | "irregular" | "long" | "heavy" | "spotting" | "painkiller" | "postBleed" | "periMore";
   text: string;
   /** which source line it rests on (LATE_SOURCES id) */
-  source: "nhs-pms" | "nhs-pain" | "nhs-missed" | "nhs-irregular" | "nhs-heavy" | "nhs-ibleed";
+  source: "nhs-pms" | "nhs-pain" | "nhs-missed" | "nhs-irregular" | "nhs-heavy" | "nhs-ibleed" | "nhs-pmb" | "nhs-meno";
   departments: Department[];
 }
 
@@ -63,6 +64,8 @@ export function careSignal(data: AppData, today: DateKey): CareSignal {
   const pattern = analysePms(days, data.symptoms ?? {}, today, info.nextStart);
   const periods = groupPeriods(days);
   const reasons: SignalReason[] = [];
+  const stage = stageOf(data);
+  const post = stage === "post";
   const f = symptomFocus(pattern.cycles);
   const pmsDepts: Department[] = f.focus === "mood" ? ["psy", "gyn"] : f.focus === "both" ? ["gyn", "psy"] : ["gyn"];
 
@@ -74,23 +77,23 @@ export function careSignal(data: AppData, today: DateKey): CareSignal {
   if (painful >= SIGNAL.painCycles) reasons.push({ id: "pain", text: `생리통을 ‘심함’ 이상으로, 일상에 영향이 있었다고 기록한 주기가 ${painful}번 있어요.`, source: "nhs-pain", departments: ["gyn"] });
 
   const last = periods[periods.length - 1];
-  if (last && info.hasHistory) {
+  if (last && info.hasHistory && !post) {
     const since = diffDays(last.start, today);
     if (since >= info.avgCycle * SIGNAL.missedCycles + 7)
       reasons.push({ id: "missed", text: `마지막 생리 기록 뒤로 ${since}일 동안 새 생리가 기록되지 않았어요(평소 주기의 3배가 넘어요). 기록을 놓친 게 아니라면 상담을 고려해 볼 만해요.`, source: "nhs-missed", departments: ["gyn"] });
   }
-  if (info.irregular && info.cycleLengths.length >= SIGNAL.irregularMinLengths)
+  if (!post && info.irregular && info.cycleLengths.length >= SIGNAL.irregularMinLengths)
     reasons.push({ id: "irregular", text: "최근 주기 길이가 들쭉날쭉하게 기록됐어요(차이가 크거나 21~35일을 벗어나요).", source: "nhs-irregular", departments: ["gyn"] });
 
   const long = periods.slice(-3).filter((p) => p.end < today && p.length > SIGNAL.longPeriod);
-  if (long.length) reasons.push({ id: "long", text: `최근 생리 중 ${long.length}번이 ${SIGNAL.longPeriod}일보다 길게 기록됐어요.`, source: "nhs-irregular", departments: ["gyn"] });
+  if (long.length && !post) reasons.push({ id: "long", text: `최근 생리 중 ${long.length}번이 ${SIGNAL.longPeriod}일보다 길게 기록됐어요.`, source: "nhs-irregular", departments: ["gyn"] });
 
   // NHS heavy-period signs (pad every 1–2 h, clots > 2.5 cm, bleeding through) in 2 of the last 3 periods
   const heavyIn = periods.slice(-3).filter((p) => {
     for (let d = p.start; d <= p.end; d = addDays(d, 1)) if (data.symptoms?.[d]?.flow?.signs?.length) return true;
     return false;
   }).length;
-  if (heavyIn >= SIGNAL.heavyPeriods)
+  if (heavyIn >= SIGNAL.heavyPeriods && !post)
     reasons.push({ id: "heavy", text: `최근 생리 ${Math.min(3, periods.length)}번 중 ${heavyIn}번, 생리량이 많을 때의 신호(1~2시간마다 교체, 큰 핏덩어리, 옷에 샘)를 기록했어요.`, source: "nhs-heavy", departments: ["gyn"] });
 
   // NHS period pain: "severe or worse than usual, and painkillers have not helped" — recorded around 2 of the last 3 periods
@@ -99,8 +102,17 @@ export function careSignal(data: AppData, today: DateKey): CareSignal {
     reasons.push({ id: "painkiller", text: `생리통을 ‘심함’ 이상으로 기록한 날, 진통제로 나아지지 않았다고 기록한 생리가 최근 ${notHelped}번 있어요.`, source: "nhs-pain", departments: ["gyn"] });
 
   // NHS: "See a GP or go to a sexual health clinic if: you're bleeding between periods or after sex" — any time
+  // NHS menopause: "you still have periods but your bleeding pattern has changed and you're bleeding more, not less, than before"
+  if (stage === "peri" && heavyIn >= 1 && heavyIn < SIGNAL.heavyPeriods)
+    reasons.push({ id: "periMore", text: "완경 전환기로 알려 주셨고, 최근 생리 중 생리량이 많을 때의 신호를 기록했어요. 출혈이 전보다 많아졌다면 상담을 권해요.", source: "nhs-meno", departments: ["gyn"] });
+
+  // NHS: "you've noticed bleeding from your vagina after your menopause, even if it's only a small amount or it's only happened once"
+  const pb = postBleedDays(data, today);
+  if (pb.length)
+    reasons.push({ id: "postBleed", text: `완경 이후로 알려 주셨는데, 출혈을 ${pb.length}일 기록했어요. 양이 적거나 한 번뿐이어도 진료를 받아 보라고 안내해요.`, source: "nhs-pmb", departments: ["gyn"] });
+
   const sp = recentSpotting(data, today);
-  if (sp.days.length)
+  if (sp.days.length && !post)
     reasons.push({
       id: "spotting",
       text: `최근 ${SPOTTING_WINDOW_LABEL} 안에 생리가 아닌 날 출혈을 ${sp.days.length}일 기록했어요${sp.afterSex.length ? `(관계 후 ${sp.afterSex.length}일)` : ""}. 대개 심각하지 않지만 확인을 받아 보라고 안내해요.`,

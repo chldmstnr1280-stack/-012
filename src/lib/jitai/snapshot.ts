@@ -1,8 +1,8 @@
-import { analyzeCycle } from "@/lib/cycle";
 import { CONDITION_KEYS, type AppData, type ConditionKey, type Level5 } from "@/lib/data-store";
 import { addDays, diffDays, toKey, type DateKey } from "@/lib/date";
 import type { GameData } from "@/lib/game/gameStore";
 import { timeOfDay, type TimeOfDay } from "@/lib/game/behaviorEngine";
+import { cycleFor } from "@/lib/pms/lifeStage";
 
 /**
  * 상태 스냅샷 — everything the app already knows about "how is she now", in one
@@ -95,7 +95,7 @@ export function snapshot(data: AppData, game: GameData, now = new Date()): State
 
   const cycle = safe(() => {
     if (!data.periodDays?.length) return null;
-    const info = analyzeCycle(data.periodDays, today);
+    const info = cycleFor(data, today);
     const last = info.periods.filter((p) => p.start <= today).pop();
     if (!last) return null;
     return {

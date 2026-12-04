@@ -128,6 +128,10 @@ export interface Supplement {
 /** Optional context that changes how a cycle should be read (never required). */
 export interface CycleContext {
   hormonalContraception?: "yes" | "no" | "unsure";
+  /** 나의 시기 (the user's own answer; never inferred) */
+  lifeStage?: import("@/lib/pms/lifeStage").LifeStage;
+  /** the day lifeStage was chosen (bleeding after "post" counts from here) */
+  lifeStageAt?: string;
 }
 
 export interface AppData {

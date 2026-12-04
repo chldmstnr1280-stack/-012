@@ -1,5 +1,5 @@
 import { LETTERS, LETTER_BY_ID, SCIENCE, type LetterGroup, type ScienceId } from "@/data/letters";
-import { analyzeCycle, groupPeriods } from "@/lib/cycle";
+import { groupPeriods } from "@/lib/cycle";
 import type { AppData } from "@/lib/data-store";
 import { addDays, diffDays, type DateKey } from "@/lib/date";
 import type { GameData } from "@/lib/game/gameStore";
@@ -9,6 +9,7 @@ import { forecastPms } from "@/lib/pms/forecast";
 import { onsetLines } from "@/lib/pms/insight";
 import { answerFor } from "@/lib/pms/late";
 import { findPatterns, periodStartsOf } from "@/lib/checkin/patterns";
+import { cycleFor } from "@/lib/pms/lifeStage";
 
 /**
  * 셀리의 편지 — which letter (if any) arrives today. Pure: everything comes in
@@ -146,7 +147,7 @@ export function deliver(data: AppData, env: LetterEnv): { box: LetterBox; letter
 
   // C · L — the cycle (only the user's own records and the estimate)
   if (prefs.cycle && data.periodDays.length) {
-    const info = analyzeCycle(data.periodDays, today);
+    const info = cycleFor(data, today);
     const periods = groupPeriods(data.periodDays).filter((p) => p.start <= today);
     const last = periods[periods.length - 1];
     if (info.overdue > 0 && info.expectedStart && answerFor(data.lateChecks ?? [], info.expectedStart, today) == null && !box.items.some((l) => l.tpl === "L1" && l.date >= info.expectedStart!))
@@ -234,7 +235,7 @@ export function deliver(data: AppData, env: LetterEnv): { box: LetterBox; letter
 export function patternFor(data: AppData, today: DateKey): string | null {
   const ci = findPatterns(data.checkins ?? [], today, periodStartsOf(data.periodDays));
   if (ci.patterns.length) return ci.patterns[0].text;
-  const info = analyzeCycle(data.periodDays, today);
+  const info = cycleFor(data, today);
   const lines = onsetLines(analysePms(data.periodDays, data.symptoms, today, info.nextStart), data.symptoms);
   return lines[0] ?? null;
 }

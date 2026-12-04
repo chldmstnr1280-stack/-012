@@ -18,4 +18,7 @@ export const LUNA_COPY: Record<BodyPhase, { img: string; caption: string; line: 
 /** no period logged yet: Luna in her cheerful look, asking for a start date */
 export const LUNA_NO_DATA = { img: "/luna/luna-2.png", line: "생리 시작일을 기록해 주면 내 모습이 바뀌어!" };
 
+/** after menopause (the user said so): Luna just keeps her company */
+export const LUNA_POST = { img: "/luna/luna-4.png", line: "오늘도 내가 옆에 있을게. 천천히 지내자." };
+
 export const LUNA_INTRO = "몸의 변화를 함께하는 주기 친구";

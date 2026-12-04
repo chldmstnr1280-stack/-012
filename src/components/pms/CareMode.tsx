@@ -5,13 +5,13 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Trash2 } from "lucide-react";
 import { SubPage } from "@/components/screens/SubPage";
-import { analyzeCycle } from "@/lib/cycle";
 import { useAppData } from "@/lib/data-store";
 import { addDays, formatMonthDay, useToday } from "@/lib/date";
 import { analysePms } from "@/lib/pms/analysis";
 import { forecastPms } from "@/lib/pms/forecast";
 import { CARE_ITEMS, CARE_LABEL, HELPED_OPTIONS, chooseCare, deleteCare, updateCare, type CareSource } from "@/lib/pms/careMode";
 import { playSfx } from "@/lib/sound/sfx";
+import { cycleFor } from "@/lib/pms/lifeStage";
 
 /**
  * PMS 돌봄 모드 — a short list of ways to look after yourself. Choosing one is
@@ -31,7 +31,7 @@ export function CareMode() {
 
   const fc = useMemo(() => {
     if (!today) return null;
-    const info = analyzeCycle(data.periodDays, today);
+    const info = cycleFor(data, today);
     return forecastPms(data, info, analysePms(data.periodDays, data.symptoms, today, info.nextStart));
   }, [data, today]);
 

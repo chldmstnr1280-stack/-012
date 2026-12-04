@@ -18,16 +18,17 @@ export interface LunaScene {
   chat: [string, string];
 }
 
-export const PLAY_STYLE: Record<BodyPhase | "none", PlayStyle> = {
+export const PLAY_STYLE: Record<BodyPhase | "none" | "post", PlayStyle> = {
   period: "rest",
   follicular: "hop",
   ovulation: "hop",
   luteal: "rest",
   pms: "rest",
   none: "hop",
+  post: "rest",
 };
 
-export const LUNA_CHATS: Record<BodyPhase | "none", [string, string][]> = {
+export const LUNA_CHATS: Record<BodyPhase | "none" | "post", [string, string][]> = {
   period: [
     ["담요 더 가져올까?", "응… 옆에 있어 줘."],
     ["오늘은 같이 가만히 있자.", "좋아. 따뜻하다…"],
@@ -53,6 +54,10 @@ export const LUNA_CHATS: Record<BodyPhase | "none", [string, string][]> = {
     ["괜히 서러운 날이지?", "응. 그래도 네가 있어서 괜찮아."],
     ["예민해도 괜찮아, 루나.", "응… 조금만 같이 있자."],
   ],
+  post: [
+    ["루나, 같이 차 마실래?", "좋아, 따뜻하게."],
+    ["오늘 하늘 예쁘다.", "응, 같이 보자."],
+  ],
   none: [
     ["루나야, 안녕!", "안녕 셀리! 같이 놀자!"],
     ["오늘 뭐 하고 놀까?", "폴짝폴짝 놀이!"],
@@ -60,7 +65,7 @@ export const LUNA_CHATS: Record<BodyPhase | "none", [string, string][]> = {
 };
 
 /** a scene for today's phase (null phase = no period logged yet); `r` in [0,1) picks the chat */
-export function lunaScene(phase: BodyPhase | null, r = Math.random()): LunaScene {
+export function lunaScene(phase: BodyPhase | "post" | null, r = Math.random()): LunaScene {
   const key = phase ?? "none";
   const chats = LUNA_CHATS[key];
   return { style: PLAY_STYLE[key], chat: chats[Math.floor(r * chats.length) % chats.length] };

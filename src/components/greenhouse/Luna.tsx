@@ -4,12 +4,13 @@ import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { toScreen, type WorldLayout } from "@/lib/game/world";
-import { bodyToday, PHASE_COPY } from "@/lib/body/phase";
-import { LUNA_COPY, LUNA_NO_DATA } from "@/lib/body/luna";
+import { PHASE_COPY } from "@/lib/body/phase";
+import { LUNA_COPY, LUNA_NO_DATA, LUNA_POST } from "@/lib/body/luna";
 import { LUNA_AT, onLunaCue, type LunaCue } from "@/lib/body/lunaPlay";
 import { useAppData } from "@/lib/data-store";
 import { useToday } from "@/lib/date";
 import { playSfx } from "@/lib/sound/sfx";
+import { bodyTodayFor, isPost } from "@/lib/pms/lifeStage";
 
 const LUNA_W = 138;
 
@@ -23,7 +24,7 @@ export function Luna({ layout, disabled, hidden, onPlay }: { layout: WorldLayout
   const reduce = useReducedMotion();
   const today = useToday();
   const data = useAppData();
-  const body = useMemo(() => (today ? bodyToday(data.periodDays, today) : null), [data.periodDays, today]);
+  const body = useMemo(() => (today ? bodyTodayFor(data, today) : null), [data, today]);
   const [open, setOpen] = useState(false);
   const [cue, setCue] = useState<(LunaCue & { id: number }) | null>(null);
 
@@ -49,8 +50,10 @@ export function Luna({ layout, disabled, hidden, onPlay }: { layout: WorldLayout
   if (!today) return null;
 
   const look = body ? LUNA_COPY[body.phase] : null;
-  const img = look?.img ?? LUNA_NO_DATA.img;
-  const line = look?.line ?? LUNA_NO_DATA.line;
+  const post = isPost(data);
+  const rest = post ? LUNA_POST : LUNA_NO_DATA;
+  const img = look?.img ?? rest.img;
+  const line = look?.line ?? rest.line;
   const p = toScreen(layout, LUNA_AT);
   const w = LUNA_W * layout.s;
   const raised = open || !!cue;
@@ -151,9 +154,11 @@ export function Luna({ layout, disabled, hidden, onPlay }: { layout: WorldLayout
                 >
                   <span className="flex items-center justify-between gap-2 text-[10.5px] font-bold text-[#9b7bb8]">
                     <span>루나{body ? ` · ${PHASE_COPY[body.phase].name} · 추정` : ""}</span>
-                    <Link href={body ? "/body" : "/calendar"} onClick={() => playSfx("tap")} className="shrink-0 py-1 text-[#7d5a9e]">
-                      {body ? "몸속 보기 ›" : "기록하기 ›"}
-                    </Link>
+                    {!post && (
+                      <Link href={body ? "/body" : "/calendar"} onClick={() => playSfx("tap")} className="shrink-0 py-1 text-[#7d5a9e]">
+                        {body ? "몸속 보기 ›" : "기록하기 ›"}
+                      </Link>
+                    )}
                   </span>
                   <span className="block break-keep text-[12px] leading-snug text-ink-700">{line}</span>
                   {onPlay && (

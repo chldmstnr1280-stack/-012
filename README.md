@@ -752,3 +752,11 @@ npm run build:toss   # 정적 export(out/) → dearselly0.ait
 - **진료 신호등**: 최근 생리 3번 중 2번 이상, 생리 전 3일~생리 끝 사이에 생리통 '심함(3)' 이상 + 진통제 "안 나아졌어요"를 같은 날 기록 → 🟡 산부인과(`nhs-pain`).
 - **진료용 요약** (`src/lib/pms/meds.ts`): "최근 3개월 N일 (생리 전후 M일) · 하루 최대 · 효과 · 종류".
 - **테스트**: `tests/meds.test.ts`.
+
+## 59. 나의 시기 (완경 전환기 · 완경 이후) ⚠️ 전문가 검토 전
+
+- **선택** (`src/components/cycle/CycleContextCard.tsx`, 설정 › 🌙 나의 시기 → 캘린더 › 주기 분석): 생리를 하고 있어요 / 완경 전환기 같아요 / 완경 이후예요 / 잘 모르겠어요. 선택 사항이고 앱이 기록으로 짐작하지 않음. `cycleContext.lifeStage`·`lifeStageAt`(고른 날). 기기와 백업 파일에만.
+- **완경 이후** (`src/lib/pms/lifeStage.ts`의 `cycleFor`·`bodyTodayFor`): 생리 예측·가임기·배란일·PMS 예상·'생리 시작했어?' 버튼·생리 지연 편지·오늘 몸속에서는 카드를 멈춤(지난 생리 기록은 그대로). 루나는 차분한 모습과 말. 고른 날 이후(최근 90일) 생리일이나 점 출혈을 기록하면 진료 신호등 🟡 산부인과(`nhs-pmb`), 기록하는 그 자리에도 안내. 주기 관련 신호(건너뜀·불규칙·긴 생리·생리량·점 출혈)는 이 하나로 대신.
+- **완경 전환기**: 예측은 그대로 두고 "예측이 잘 맞지 않을 수 있어요" 안내. 최근 생리 3번 중 1번이라도 생리량이 많을 때의 신호를 기록하면 진료 신호등 🟡(NHS "출혈이 전보다 많아졌다면"). 진료가 필요한 경우·조기 완경(45세 전)·피임 안내를 출처와 함께.
+- **출처** (`src/data/lifeStageInfo.ts`, 원문 인용 보관): NHS "Symptoms of menopause and perimenopause"(2026-05-19 검토), "Early or premature menopause"(2025-03-11), "Postmenopausal bleeding"(2026-09-24).
+- **테스트**: `tests/life-stage.test.ts`.

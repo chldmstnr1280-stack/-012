@@ -4,11 +4,12 @@ import { useMemo, useState } from "react";
 import Link from "next/link";
 import { SubPage } from "@/components/screens/SubPage";
 import { BodyScene } from "./BodyScene";
-import { BODY_NOTICE, PHASE_COPY, PHASE_ORDER, bodyToday, type BodyPhase } from "@/lib/body/phase";
+import { BODY_NOTICE, PHASE_COPY, PHASE_ORDER, type BodyPhase } from "@/lib/body/phase";
 import { LUNA_COPY, LUNA_INTRO } from "@/lib/body/luna";
 import { useAppData } from "@/lib/data-store";
 import { useToday } from "@/lib/date";
 import { playSfx } from "@/lib/sound/sfx";
+import { bodyTodayFor } from "@/lib/pms/lifeStage";
 
 const ROWS = [
   { key: "ovary", icon: "🥚", label: "난소" },
@@ -21,7 +22,7 @@ const ROWS = [
 export function BodyScreen() {
   const today = useToday();
   const data = useAppData();
-  const body = useMemo(() => (today ? bodyToday(data.periodDays, today) : null), [data.periodDays, today]);
+  const body = useMemo(() => (today ? bodyTodayFor(data, today) : null), [data, today]);
   const [preview, setPreview] = useState<BodyPhase | null>(null);
   if (!today) return <SubPage title="오늘 몸속에서는">{null}</SubPage>;
 

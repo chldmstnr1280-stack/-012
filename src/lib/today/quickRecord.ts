@@ -1,8 +1,8 @@
-import { analyzeCycle } from "@/lib/cycle";
 import { deleteSymptoms, getData, saveEntry, saveSymptoms, setPeriodDays, type AppData, type ConditionKey, type Level5, type Meds, type SymptomDay } from "@/lib/data-store";
 import { addDays, diffDays, type DateKey } from "@/lib/date";
 import { DRSP_ORDER } from "@/data/drspAreas";
 import type { FlowAmount, FlowSign, MedDoses, MedKind, MedRelief, Score, SymptomId } from "@/data/pmsSymptoms";
+import { cycleFor } from "@/lib/pms/lifeStage";
 
 /**
  * 오늘 기록 (30초) — one screen that writes into the records the app already
@@ -24,7 +24,7 @@ export function fullSymptomSet(data: AppData, today: DateKey): boolean {
   const days = (data.periodDays ?? []).filter((d) => d <= today);
   if (!days.length) return false;
   if ([0, 1, 2].some((n) => days.includes(addDays(today, -n)))) return true;
-  const info = analyzeCycle(days, today);
+  const info = cycleFor(data, today);
   if (info.overdue > 0) return true;
   return !!info.nextStart && diffDays(today, info.nextStart) <= FULL_BEFORE_DAYS;
 }

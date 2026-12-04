@@ -1,7 +1,7 @@
 import { snapshot } from "@/lib/jitai/snapshot";
 import { actionFeedback } from "@/lib/jitai/feedback";
 import { answerFor } from "@/lib/pms/late";
-import { analyzeCycle, currentPhase } from "@/lib/cycle";
+import { currentPhase } from "@/lib/cycle";
 import { addDays, type DateKey } from "@/lib/date";
 import type { AppData } from "@/lib/data-store";
 import { pickSuggestion, type CareContext, type PickedSuggestion } from "@/data/careSuggestions";
@@ -10,13 +10,14 @@ import { forecastPms } from "@/lib/pms/forecast";
 import { TAGS } from "@/data/contextTags";
 import type { TimeOfDay } from "./behaviorEngine";
 import { readGame, updateGame } from "./gameStore";
+import { cycleFor } from "@/lib/pms/lifeStage";
 
 /** Build the context from the on-device record and pick today's suggestion (or null). */
 export function suggestionFor(data: AppData, today: DateKey, tod: TimeOfDay, now = new Date()): PickedSuggestion | null {
   const game = readGame();
   // 상태 스냅샷: the one place that gathers the record (used here, and by the rules to come)
   const snap = snapshot(data, game, now);
-  const info = analyzeCycle(data.periodDays, today);
+  const info = cycleFor(data, today);
   const pms = analysePms(data.periodDays, data.symptoms, today, info.nextStart);
   const todaySym = data.symptoms[today];
   const fc = forecastPms(data, info, pms);

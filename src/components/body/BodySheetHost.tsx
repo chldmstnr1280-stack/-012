@@ -6,10 +6,11 @@ import { AnimatePresence, motion } from "motion/react";
 import { X } from "lucide-react";
 import { BodyScene } from "./BodyScene";
 import { logEvent } from "@/lib/analytics/events";
-import { bodyToday, PHASE_COPY, type BodyToday } from "@/lib/body/phase";
+import { PHASE_COPY, type BodyToday } from "@/lib/body/phase";
 import { getData, onHealthChange } from "@/lib/data-store";
 import { toKey } from "@/lib/date";
 import { useTossBack } from "@/lib/platform/back";
+import { bodyTodayFor } from "@/lib/pms/lifeStage";
 
 /**
  * "지금 몸속은 이래요" — right after a period day is recorded (anywhere in the
@@ -31,7 +32,7 @@ export function BodySheetHost() {
       if (t) clearTimeout(t);
       // let the record and any toast settle first
       t = setTimeout(() => {
-        const b = bodyToday(getData().periodDays, today);
+        const b = bodyTodayFor(getData(), today);
         if (!b) return;
         shownOn = today;
         setBody(b);

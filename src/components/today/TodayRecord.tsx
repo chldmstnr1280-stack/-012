@@ -9,6 +9,8 @@ import { SubPage } from "@/components/screens/SubPage";
 import { PmsMoodNote } from "@/components/body/PmsMoodNote";
 import { SpottingPicker } from "@/components/pms/SpottingPicker";
 import { MedsPicker } from "@/components/pms/MedsPicker";
+import { POST_BLEED_NOTE } from "@/data/lifeStageInfo";
+import { isPost } from "@/lib/pms/lifeStage";
 import { MoodFace, MOODS } from "@/components/ui/MoodFace";
 import { DRSP_AREA_OF } from "@/data/drspAreas";
 import { FLOW_AMOUNTS, FLOW_SIGNS, SCORE_LABEL, SYMPTOM_LABEL, type Score } from "@/data/pmsSymptoms";
@@ -107,6 +109,11 @@ export function TodayRecord() {
             <div className="mt-2">
               <SpottingPicker date={today} value={day?.spotting} />
             </div>
+          )}
+          {isPost(data) && (onPeriod || !!day?.spotting) && (
+            <p role="note" className="mt-2 break-keep rounded-2xl bg-[#fdecec] px-3 py-2 text-[12px] leading-relaxed text-[#8c3a47]">
+              {POST_BLEED_NOTE}
+            </p>
           )}
         </Card>
 

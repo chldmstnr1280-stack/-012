@@ -82,7 +82,7 @@ const line = medsLine(s);
 ok(line.includes("최근 3개월 4일") && line.includes("하루 최대 3번 이상") && line.includes("안 나아짐 2") && line.includes("이부프로펜 계열 2일"), "3 line: " + line);
 ok(medsLine(medsSummary(base, T)) === "최근 3개월 기록 없음", "3 empty line");
 ok(painNotHelpedPeriods(data, T) === 2, "3 two periods with severe cramps not helped");
-let sig = careSignal(data, T);
+const sig = careSignal(data, T);
 const r = sig.reasons.find((x) => x.id === "painkiller");
 ok(sig.level === "consult" && !!r && r.source === "nhs-pain" && r.departments.join() === "gyn", "3 consult: " + r?.text);
 // one period only → not yet; relief "no" with mild cramps → not counted

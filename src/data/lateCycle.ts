@@ -12,7 +12,7 @@
  * before a public launch.
  */
 export interface LateSource {
-  id: "nhs-missed" | "nhs-test" | "nhs-ectopic" | "nhs-pain" | "nhs-irregular" | "nhs-pms" | "nhs-heavy" | "nhs-ibleed" | "nhs-pmb";
+  id: "nhs-missed" | "nhs-test" | "nhs-ectopic" | "nhs-pain" | "nhs-irregular" | "nhs-pms" | "nhs-heavy" | "nhs-ibleed" | "nhs-pmb" | "nhs-meno" | "nhs-early";
   org: string;
   title: string;
   url: string;
@@ -29,6 +29,8 @@ export const LATE_SOURCES: Record<LateSource["id"], LateSource> = {
   "nhs-heavy": { id: "nhs-heavy", org: "NHS", title: "Heavy periods", url: "https://www.nhs.uk/conditions/heavy-periods/", sourceReviewed: "2024-09-19", accessed: "2026-11-26" },
   "nhs-ibleed": { id: "nhs-ibleed", org: "NHS", title: "Vaginal bleeding between periods or after sex", url: "https://www.nhs.uk/symptoms/vaginal-bleeding-between-periods-or-after-sex/", sourceReviewed: "2024-08-13 (다음 검토 2027-08-13)", accessed: "2026-12-04" },
   "nhs-pmb": { id: "nhs-pmb", org: "NHS", title: "Postmenopausal bleeding", url: "https://www.nhs.uk/symptoms/post-menopausal-bleeding/", sourceReviewed: "2026-09-24 (다음 검토 2029-09-24)", accessed: "2026-12-04" },
+  "nhs-meno": { id: "nhs-meno", org: "NHS", title: "Symptoms of menopause and perimenopause", url: "https://www.nhs.uk/conditions/menopause/symptoms/", sourceReviewed: "2026-05-19 (다음 검토 2029-05-19)", accessed: "2026-12-04" },
+  "nhs-early": { id: "nhs-early", org: "NHS", title: "Early or premature menopause", url: "https://www.nhs.uk/conditions/early-menopause/", sourceReviewed: "2025-03-11 (다음 검토 2028-03-11)", accessed: "2026-12-04" },
   "nhs-pms": { id: "nhs-pms", org: "NHS", title: "PMS (premenstrual syndrome)", url: "https://www.nhs.uk/conditions/pre-menstrual-syndrome/", sourceReviewed: "2024-06-18 (다음 검토 2027-06-18)", accessed: "2026-11-05" },
 };
 

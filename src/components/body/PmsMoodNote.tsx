@@ -3,15 +3,15 @@
 import Link from "next/link";
 import { motion } from "motion/react";
 import { logEvent } from "@/lib/analytics/events";
-import { bodyToday } from "@/lib/body/phase";
 import { useAppData } from "@/lib/data-store";
 import type { DateKey } from "@/lib/date";
+import { bodyTodayFor } from "@/lib/pms/lifeStage";
 
 /** In a mood record: a low mood (1–2) chosen in the PMS window → a gentle note and the 몸속 picture. */
 export function PmsMoodNote({ date, mood }: { date: DateKey; mood: number | undefined }) {
   const data = useAppData();
   if (mood == null || mood > 2) return null;
-  const body = bodyToday(data.periodDays, date);
+  const body = bodyTodayFor(data, date);
   if (!body || body.phase !== "pms") return null;
   return (
     <motion.div initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} className="mt-2 rounded-2xl bg-[#fdf1f3] px-3.5 py-2.5 text-left">

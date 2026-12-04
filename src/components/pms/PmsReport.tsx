@@ -7,7 +7,6 @@ import { SectionCard } from "@/components/ui/SectionCard";
 import { SproutLeafIcon } from "@/components/ui/icons";
 import { Selly } from "@/components/selly/Selly";
 import { SYMPTOM_LABEL, type SymptomId } from "@/data/pmsSymptoms";
-import { analyzeCycle } from "@/lib/cycle";
 import { addDays, formatMonthDay, type DateKey } from "@/lib/date";
 import type { AppData } from "@/lib/data-store";
 import { analysePms, PRE_DAYS, type CycleMemory, type DayCell } from "@/lib/pms/analysis";
@@ -24,13 +23,14 @@ import { DEPARTMENT_LINE, heavyImpactCycles, symptomFocus, type SymptomFocus } f
 import { IMPACT_NUDGE } from "@/data/safety";
 import { FileText } from "lucide-react";
 import { INTENSITY_FILL, INTENSITY_INK, MISSING_EDGE } from "./colors";
+import { cycleFor } from "@/lib/pms/lifeStage";
 
 /**
  * PMS Cycle Memory (Phase B) — what the user recorded around each period start.
  * Descriptive only: no diagnosis, no causes. Missing days stay visibly missing.
  */
 export function PmsReport({ data, today }: { data: AppData; today: DateKey }) {
-  const info = useMemo(() => analyzeCycle(data.periodDays, today), [data.periodDays, today]);
+  const info = useMemo(() => cycleFor(data, today), [data, today]);
   const p = useMemo(() => analysePms(data.periodDays, data.symptoms, today, info.nextStart), [data.periodDays, data.symptoms, today, info.nextStart]);
   const anyRecords = Object.keys(data.symptoms).length > 0;
   const chrono = [...p.cycles].reverse(); // oldest → newest for comparisons

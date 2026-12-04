@@ -38,7 +38,6 @@ import { showStartPrompt } from "@/lib/pms/late";
 import { TREE_LINES, christmasOn } from "@/lib/garden/christmas";
 import { listPhotos } from "@/lib/walk/photos";
 import { BodyCard } from "@/components/body/BodyCard";
-import { bodyToday } from "@/lib/body/phase";
 import { PLAY_EXP, lunaScene } from "@/lib/body/lunaPlay";
 import { currentTimeOfDay } from "@/lib/game/ambience";
 import { playSfx } from "@/lib/sound/sfx";
@@ -58,6 +57,7 @@ import { WEATHER_CHANGED, weatherTouchLine } from "@/data/weatherLines";
 import { todaysAsk } from "@/lib/wish/wishes";
 import { LevelCard } from "./LevelCard";
 import { SpeechBubble } from "./SpeechBubble";
+import { bodyTodayFor, isPost } from "@/lib/pms/lifeStage";
 import { ActionDock } from "./ActionDock";
 import { CareSheet } from "./CareSheet";
 
@@ -187,7 +187,7 @@ export function HomeScreen() {
   const size = layout ? Math.min(layout.w * 0.62, 250) : 240;
 
   // 루나: today's phase picks how they play; Selly wanders over by herself now and then (home only)
-  const lunaPhase = useMemo(() => (today ? (bodyToday(appData.periodDays, today)?.phase ?? null) : null), [appData.periodDays, today]);
+  const lunaPhase = useMemo(() => (today ? (isPost(appData) ? ("post" as const) : (bodyTodayFor(appData, today)?.phase ?? null)) : null), [appData, today]);
   const lunaPhaseRef = useRef(lunaPhase);
   useEffect(() => {
     lunaPhaseRef.current = lunaPhase;
@@ -583,7 +583,7 @@ export function HomeScreen() {
   const breathing = mode === "breathing";
   // "생리 시작했어": one tap around the expected start (from 2 days before, or once it passed)
   const [startDismissed, setStartDismissed] = useState<string | null>(null);
-  const startPrompt = !!today && mode === "home" && showStartPrompt(appData.periodDays, today, startDismissed ?? readGame().startPromptDismissed);
+  const startPrompt = !!today && mode === "home" && !isPost(appData) && showStartPrompt(appData.periodDays, today, startDismissed ?? readGame().startPromptDismissed);
   const markStart = () => {
     if (!today) return;
     setPeriodDays([today], true);

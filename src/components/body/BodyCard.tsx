@@ -3,22 +3,24 @@
 import { useEffect, useMemo } from "react";
 import Link from "next/link";
 import { logEvent } from "@/lib/analytics/events";
-import { bodyToday, PHASE_COPY } from "@/lib/body/phase";
+import { PHASE_COPY } from "@/lib/body/phase";
 import { useAppData } from "@/lib/data-store";
 import { useToday } from "@/lib/date";
 import { playSfx } from "@/lib/sound/sfx";
+import { bodyTodayFor, isPost } from "@/lib/pms/lifeStage";
 
 /** 홈 상단: 오늘 몸속에서는 — a small picture, "주기 N일차 · 단계 · 추정" and one line. */
 export function BodyCard() {
   const today = useToday();
   const data = useAppData();
-  const body = useMemo(() => (today ? bodyToday(data.periodDays, today) : null), [data.periodDays, today]);
+  const body = useMemo(() => (today ? bodyTodayFor(data, today) : null), [data, today]);
 
   useEffect(() => {
     if (body) logEvent("body_card_view", { oncePerDay: true });
   }, [body]);
 
-  if (!today) return null;
+  // 완경 이후: no cycle phases to show
+  if (!today || isPost(data)) return null;
   if (!body)
     return (
       <Link href="/calendar" className="glass pointer-events-auto flex max-w-[250px] items-center gap-2 rounded-[18px] px-3 py-2 text-left active:scale-95">
