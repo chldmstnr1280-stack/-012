@@ -56,4 +56,16 @@ ok(ev.filter((e) => e.name === "body_card_view").length === 1 && ev.filter((e) =
 ok(ev.every((e) => /^\d{4}-\d{2}-\d{2}$/.test(e.date)), "events carry the date");
 ok(!REMOTE_EVENTS.body_sheet_after_period_log && !REMOTE_EVENTS.body_link_from_mood && REMOTE_EVENTS.body_card_view, "period/mood events stay on the device");
 
-console.log(fail ? `${fail} FAILED` : "body phase: all passed");
+console.log(fail ? `${fail} FAILED` : "body phase: all passed");// recorded period end: a 3-day period is over on day 4 → 난포기; still logged on day 7 → 생리기; start-only keeps 1–5
+{
+  const T0 = "2026-12-01";
+  const three = [T0, addDays(T0, 1), addDays(T0, 2)];
+  ok(bodyToday(three, addDays(T0, 3))?.phase === "follicular", "ended after 3 days → follicular on day 4");
+  ok(bodyToday(three, addDays(T0, 2))?.phase === "period", "day 3 logged → period");
+  const seven = Array.from({ length: 7 }, (_, i) => addDays(T0, i));
+  ok(bodyToday(seven, addDays(T0, 6))?.phase === "period" && bodyToday(seven, addDays(T0, 6))?.day === 7, "still logged on day 7 → period");
+  ok(bodyToday([T0], addDays(T0, 3))?.phase === "period", "only the start logged → 1–5 estimate stays");
+  ok(bodyToday(three, addDays(T0, 13))?.phase === "ovulation", "later days unchanged");
+}
+
+

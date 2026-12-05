@@ -34,6 +34,20 @@ export function phaseOfDay(day: number, cycleLength: number): BodyPhase {
   return "follicular";
 }
 
+/**
+ * The textbook phase, corrected by what was actually logged:
+ *  · today is logged as a period day → 생리기 (even past day 5)
+ *  · the period was logged for 2+ days and has stopped (not logged today) → it is
+ *    over, so days 1–5 move on to the next phase instead of staying 생리기
+ *  · only a start day logged → the 1–5 day estimate stays
+ */
+export function recordedPhase(day: number, cycleLength: number, last: { end: DateKey; length: number }, loggedToday: boolean, today: DateKey): BodyPhase {
+  if (loggedToday) return "period";
+  const phase = phaseOfDay(day, cycleLength);
+  const ended = last.length >= 2 && last.end < today;
+  return phase === "period" && ended ? phaseOfDay(6, cycleLength) : phase;
+}
+
 /** null = no period logged yet (show the "log a start" hint instead) */
 export function bodyToday(periodDays: DateKey[], today: DateKey): BodyToday | null {
   const days = periodDays.filter((d) => d <= today);
@@ -42,7 +56,7 @@ export function bodyToday(periodDays: DateKey[], today: DateKey): BodyToday | nu
   const info = analyzeCycle(days, today);
   const cycleLength = Math.round(info.avgCycle || 28);
   const day = diffDays(last.start, today) + 1;
-  return { phase: phaseOfDay(day, cycleLength), day, cycleLength, ovulationDay: cycleLength - 14, late: day > cycleLength, defaultLength: info.cycleLengths.length === 0 };
+  return { phase: recordedPhase(day, cycleLength, last, days.includes(today), today), day, cycleLength, ovulationDay: cycleLength - 14, late: day > cycleLength, defaultLength: info.cycleLengths.length === 0 };
 }
 
 /** the copy, as given (그대로 사용) */
