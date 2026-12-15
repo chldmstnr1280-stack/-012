@@ -4,11 +4,11 @@ import { useMemo, useState } from "react";
 import Link from "next/link";
 import { SubPage } from "@/components/screens/SubPage";
 import { BodyScene } from "./BodyScene";
-import { BODY_NOTICE, PHASE_COPY, nextPhaseLine, PHASE_ORDER, type BodyPhase } from "@/lib/body/phase";
+import { CycleBar } from "./CycleBar";
+import { BODY_NOTICE, PHASE_COPY, nextPhaseLine, type BodyPhase } from "@/lib/body/phase";
 import { LUNA_COPY, LUNA_INTRO } from "@/lib/body/luna";
 import { useAppData } from "@/lib/data-store";
 import { useToday } from "@/lib/date";
-import { playSfx } from "@/lib/sound/sfx";
 import { bodyTodayFor } from "@/lib/pms/lifeStage";
 
 const ROWS = [
@@ -56,29 +56,8 @@ export function BodyScreen() {
           {body.late && !preview && <p className="mt-1 text-center text-[11.5px] text-ink-500">예상했던 시작일이 지났어요. 생리가 시작됐다면 기록해 주세요.</p>}
         </section>
 
-        {/* where today sits in the cycle; tap a step to look at it */}
-        <div className="flex items-center justify-between gap-1 px-1" role="radiogroup" aria-label="주기 단계 미리 보기">
-          {PHASE_ORDER.map((p) => {
-            const isToday = p === body.phase;
-            const on = p === phase;
-            return (
-              <button
-                key={p}
-                type="button"
-                role="radio"
-                aria-checked={on}
-                onClick={() => {
-                  playSfx("tap");
-                  setPreview(p === body.phase ? null : p);
-                }}
-                className={`flex min-h-11 flex-1 flex-col items-center justify-center rounded-2xl px-1 text-[11px] font-bold ${on ? "bg-[#f3c6cd] text-[#8c3a47]" : "bg-white/80 text-ink-500"}`}
-              >
-                {PHASE_COPY[p].name.replace(" 구간", "")}
-                {isToday && <span className="text-[9.5px] font-normal">오늘</span>}
-              </button>
-            );
-          })}
-        </div>
+        {/* 주기 바: where today sits in the whole cycle; tap a part to look at it */}
+        <CycleBar body={body} selected={phase} onSelect={(p) => setPreview(p === body.phase ? null : p)} />
 
         {/* 루나 — Selly's cycle friend, in this phase's look */}
         <section className="flex items-center gap-3 rounded-[24px] bg-[#f6f0fb] px-3 py-2.5" aria-label="루나">

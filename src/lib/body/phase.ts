@@ -60,6 +60,18 @@ export function bodyToday(periodDays: DateKey[], today: DateKey): BodyToday | nu
 }
 
 /** the copy, as given (그대로 사용) */
+/** The cycle as runs of days per phase (1-based, inclusive), for the 주기 바. */
+export function phaseSpans(cycleLength: number): { phase: BodyPhase; from: number; to: number }[] {
+  const spans: { phase: BodyPhase; from: number; to: number }[] = [];
+  for (let d = 1; d <= cycleLength; d++) {
+    const p = phaseOfDay(d, cycleLength);
+    const last = spans[spans.length - 1];
+    if (last && last.phase === p) last.to = d;
+    else spans.push({ phase: p, from: d, to: d });
+  }
+  return spans;
+}
+
 /**
  * When today's estimated phase moves on: the next phase and how many days away,
  * from the same day-of-cycle rule. null while bleeding is logged (it ends when it

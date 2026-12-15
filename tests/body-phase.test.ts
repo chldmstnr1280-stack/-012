@@ -10,7 +10,7 @@ const store: Record<string, string> = {};
     delete store[k];
   },
 };
-import { bodyToday, nextPhase, nextPhaseLine, phaseOfDay, PHASE_COPY, BODY_NOTICE } from "../src/lib/body/phase";
+import { bodyToday, nextPhase, nextPhaseLine, phaseOfDay, phaseSpans, PHASE_COPY, BODY_NOTICE } from "../src/lib/body/phase";
 import { logEvent, readEvents, REMOTE_EVENTS } from "../src/lib/analytics/events";
 import { addDays } from "../src/lib/date";
 
@@ -84,6 +84,15 @@ console.log(fail ? `${fail} FAILED` : "body phase: all passed");// recorded peri
   const pms = bodyToday(three, addDays(T0, 26))!; // day 27
   ok(nextPhase(pms)?.phase === "period" && nextPhase(pms)?.inDays === 2, "PMS → next start in 2");
   ok(nextPhase(bodyToday(three, addDays(T0, 40))!) === null, "late → none");
+}
+
+// 주기 바: spans cover every day once, in order
+{
+  const sp = phaseSpans(28);
+  ok(sp.map((x) => x.phase).join() === "period,follicular,ovulation,luteal,pms", "28-day spans in order");
+  ok(sp[0].from === 1 && sp[sp.length - 1].to === 28 && sp.every((x, i) => i === 0 || x.from === sp[i - 1].to + 1), "spans are contiguous");
+  ok(sp[2].from === 13 && sp[2].to === 15, "ovulation 13–15");
+  ok(phaseSpans(35).find((x) => x.phase === "follicular")!.to === 19, "35-day: longer follicular");
 }
 
 
