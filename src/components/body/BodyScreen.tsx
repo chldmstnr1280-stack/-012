@@ -5,6 +5,7 @@ import Link from "next/link";
 import { SubPage } from "@/components/screens/SubPage";
 import { BodyScene } from "./BodyScene";
 import { CycleBar, type MyPattern } from "./CycleBar";
+import { BodyColumns } from "./BodyColumns";
 import { analysePms } from "@/lib/pms/analysis";
 import { forecastPms, SOURCE_LABEL } from "@/lib/pms/forecast";
 import { SYMPTOM_LABEL } from "@/data/pmsSymptoms";
@@ -69,6 +70,9 @@ export function BodyScreen() {
 
         {/* 주기 바: where today sits in the whole cycle; tap a part to look at it */}
         <CycleBar body={body} mine={mine} selected={phase} onSelect={(p) => setPreview(p === body.phase ? null : p)} />
+
+        {/* 몸 이야기: columns for the phase on screen */}
+        <BodyColumns phase={phase} />
 
         {/* 루나 — Selly's cycle friend, in this phase's look */}
         <section className="flex items-center gap-3 rounded-[24px] bg-[#f6f0fb] px-3 py-2.5" aria-label="루나">
