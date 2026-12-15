@@ -60,6 +60,29 @@ export function bodyToday(periodDays: DateKey[], today: DateKey): BodyToday | nu
 }
 
 /** the copy, as given (그대로 사용) */
+/**
+ * When today's estimated phase moves on: the next phase and how many days away,
+ * from the same day-of-cycle rule. null while bleeding is logged (it ends when it
+ * ends) or once the expected start has passed.
+ */
+export function nextPhase(body: BodyToday): { phase: BodyPhase; inDays: number } | null {
+  if (body.late || (body.phase === "period" && body.day > 5)) return null;
+  for (let d = body.day + 1; d <= body.cycleLength + 1; d++) {
+    const p = d > body.cycleLength ? "period" : phaseOfDay(Math.max(d, 6), body.cycleLength);
+    if (p !== body.phase) return { phase: p, inDays: d - body.day };
+  }
+  return null;
+}
+
+/** "배란기까지 약 3일 · 평균 주기 31일 기준" */
+export function nextPhaseLine(body: BodyToday): string {
+  const n = nextPhase(body);
+  const basis = body.defaultLength ? "28일 주기 기준" : `평균 주기 ${body.cycleLength}일 기준`;
+  if (!n) return basis;
+  const name = n.phase === "period" ? "다음 생리 예정" : PHASE_COPY[n.phase].name;
+  return `${name}까지 약 ${n.inDays}일 · ${basis}`;
+}
+
 export const PHASE_COPY: Record<BodyPhase, { name: string; headline: string; ovary: string; lining: string; hormone: string; temp: string; mood: string; img: string }> = {
   period: {
     name: "생리기",

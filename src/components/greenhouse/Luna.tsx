@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { toScreen, type WorldLayout } from "@/lib/game/world";
-import { PHASE_COPY } from "@/lib/body/phase";
+import { PHASE_COPY, nextPhaseLine } from "@/lib/body/phase";
 import { LUNA_COPY, LUNA_NO_DATA, LUNA_POST } from "@/lib/body/luna";
 import { LUNA_AT, onLunaCue, type LunaCue } from "@/lib/body/lunaPlay";
 import { useAppData } from "@/lib/data-store";
@@ -161,6 +161,7 @@ export function Luna({ layout, disabled, hidden, onPlay }: { layout: WorldLayout
                     )}
                   </span>
                   <span className="block break-keep text-[12px] leading-snug text-ink-700">{line}</span>
+                  {body && <span className="block text-[10.5px] text-ink-500">주기 {body.day}일차 · {nextPhaseLine(body)}</span>}
                   {onPlay && (
                     <button
                       type="button"

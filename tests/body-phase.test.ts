@@ -10,7 +10,7 @@ const store: Record<string, string> = {};
     delete store[k];
   },
 };
-import { bodyToday, phaseOfDay, PHASE_COPY, BODY_NOTICE } from "../src/lib/body/phase";
+import { bodyToday, nextPhase, nextPhaseLine, phaseOfDay, PHASE_COPY, BODY_NOTICE } from "../src/lib/body/phase";
 import { logEvent, readEvents, REMOTE_EVENTS } from "../src/lib/analytics/events";
 import { addDays } from "../src/lib/date";
 
@@ -66,6 +66,24 @@ console.log(fail ? `${fail} FAILED` : "body phase: all passed");// recorded peri
   ok(bodyToday(seven, addDays(T0, 6))?.phase === "period" && bodyToday(seven, addDays(T0, 6))?.day === 7, "still logged on day 7 → period");
   ok(bodyToday([T0], addDays(T0, 3))?.phase === "period", "only the start logged → 1–5 estimate stays");
   ok(bodyToday(three, addDays(T0, 13))?.phase === "ovulation", "later days unchanged");
+}
+
+// how long until the next phase, from the same rule
+{
+  const T0 = "2026-12-01";
+  const three = [T0, addDays(T0, 1), addDays(T0, 2)];
+  const b28 = bodyToday(three, addDays(T0, 9))!; // day 10, 28-day default
+  const n = nextPhase(b28);
+  ok(n?.phase === "ovulation" && n.inDays === 3, "day 10 of 28 → 배란기 in 3 days");
+  ok(nextPhaseLine(b28).includes("28일 주기 기준"), "default basis shown");
+  // longer average cycle → follicular lasts longer (day 15 of 32 is still 난포기)
+  const long = [...three, addDays(T0, 32), addDays(T0, 33), addDays(T0, 34)];
+  const b32 = bodyToday(long, addDays(T0, 32 + 14))!;
+  ok(b32.cycleLength === 32 && b32.phase === "follicular" && nextPhase(b32)?.inDays === 2, "32-day cycle: day 15 follicular, 배란기 in 2");
+  ok(nextPhaseLine(b32).includes("평균 주기 32일"), "own average shown");
+  const pms = bodyToday(three, addDays(T0, 26))!; // day 27
+  ok(nextPhase(pms)?.phase === "period" && nextPhase(pms)?.inDays === 2, "PMS → next start in 2");
+  ok(nextPhase(bodyToday(three, addDays(T0, 40))!) === null, "late → none");
 }
 
 

@@ -4,7 +4,7 @@ import { useMemo, useState } from "react";
 import Link from "next/link";
 import { SubPage } from "@/components/screens/SubPage";
 import { BodyScene } from "./BodyScene";
-import { BODY_NOTICE, PHASE_COPY, PHASE_ORDER, type BodyPhase } from "@/lib/body/phase";
+import { BODY_NOTICE, PHASE_COPY, nextPhaseLine, PHASE_ORDER, type BodyPhase } from "@/lib/body/phase";
 import { LUNA_COPY, LUNA_INTRO } from "@/lib/body/luna";
 import { useAppData } from "@/lib/data-store";
 import { useToday } from "@/lib/date";
@@ -52,6 +52,7 @@ export function BodyScreen() {
             {preview ? `미리 보기 · ${c.name}` : `주기 ${body.day}일차 · ${c.name} · 추정`}
           </p>
           <h2 className="mt-1 break-keep px-2 text-center text-[17px] font-bold leading-snug text-ink-700">{c.headline}</h2>
+          {!preview && <p className="mt-0.5 text-center text-[11.5px] text-ink-500">{nextPhaseLine(body)}</p>}
           {body.late && !preview && <p className="mt-1 text-center text-[11.5px] text-ink-500">예상했던 시작일이 지났어요. 생리가 시작됐다면 기록해 주세요.</p>}
         </section>
 
