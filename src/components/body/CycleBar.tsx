@@ -24,7 +24,16 @@ function short(p: BodyPhase, days: number) {
  * 주기 바 — the whole cycle as one bar, each phase as wide as its days, with Luna
  * standing on today. Tap a part to look at that phase (same as the old step buttons).
  */
-export function CycleBar({ body, selected, onSelect }: { body: BodyToday; selected: BodyPhase; onSelect: (p: BodyPhase) => void }) {
+export interface MyPattern {
+  /** symptoms usually start this many days before a period (the user's own records) */
+  onset: number;
+  /** where that came from, e.g. "지난 주기 기록" */
+  source: string;
+  /** symptoms that came with it, most common first */
+  symptoms: string[];
+}
+
+export function CycleBar({ body, selected, onSelect, mine }: { body: BodyToday; selected: BodyPhase; onSelect: (p: BodyPhase) => void; mine?: MyPattern | null }) {
   const reduce = useReducedMotion();
   const len = body.cycleLength;
   const spans = phaseSpans(len);
@@ -80,7 +89,30 @@ export function CycleBar({ body, selected, onSelect }: { body: BodyToday; select
         </span>
         <span className="absolute right-0">{len}일</span>
       </div>
-      <p className="mt-0.5 text-center text-[11px] text-ink-500">
+      {/* 나의 패턴: the user's own pre-period window on the same scale */}
+      {mine ? (
+        <div className="mt-2" aria-label={`나의 패턴: 보통 생리 ${mine.onset}일 전부터 증상이 기록됐어요`}>
+          <div className="relative h-5 rounded-full bg-[#f7f2f4]" aria-hidden>
+            <div
+              className="absolute inset-y-0 flex items-center justify-center rounded-full bg-[#e9b7c9] text-[10px] font-bold text-[#7d3a66]"
+              style={{ left: `${(Math.max(0, len - mine.onset) / len) * 100}%`, right: 0 }}
+            >
+              <span className="whitespace-nowrap">나의 PMS</span>
+            </div>
+          </div>
+          <p className="mt-1 break-keep text-[11.5px] leading-snug text-ink-700">
+            <b className="text-[#7d3a66]">나의 패턴</b> · 보통 생리 <b>{mine.onset}일 전</b>부터 증상이 기록됐어요
+            {mine.symptoms.length > 0 && ` (${mine.symptoms.slice(0, 3).join(", ")})`}
+          </p>
+          <p className="text-[10px] text-ink-500">{mine.source} 기준 · 이유가 아니라 기록된 때를 보여 줘요</p>
+        </div>
+      ) : (
+        <p className="mt-2 rounded-2xl bg-[#f7f2f4] px-3 py-1.5 break-keep text-[11px] text-ink-500">
+          생리 전 2주 동안 증상을 기록하면, 두 주기부터 <b className="text-[#7d3a66]">나의 PMS 구간</b>이 여기 함께 보여요.
+        </p>
+      )}
+
+      <p className="mt-1 text-center text-[11px] text-ink-500">
         {body.late ? `예상 시작일이 지났어요 · 주기 ${body.day}일차` : `오늘은 ${len}일 중 ${body.day}일차예요`} · 칸을 누르면 그 시기를 볼 수 있어요
       </p>
     </section>

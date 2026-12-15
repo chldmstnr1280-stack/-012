@@ -4,12 +4,15 @@ import { useMemo, useState } from "react";
 import Link from "next/link";
 import { SubPage } from "@/components/screens/SubPage";
 import { BodyScene } from "./BodyScene";
-import { CycleBar } from "./CycleBar";
+import { CycleBar, type MyPattern } from "./CycleBar";
+import { analysePms } from "@/lib/pms/analysis";
+import { forecastPms, SOURCE_LABEL } from "@/lib/pms/forecast";
+import { SYMPTOM_LABEL } from "@/data/pmsSymptoms";
 import { BODY_NOTICE, PHASE_COPY, nextPhaseLine, type BodyPhase } from "@/lib/body/phase";
 import { LUNA_COPY, LUNA_INTRO } from "@/lib/body/luna";
 import { useAppData } from "@/lib/data-store";
 import { useToday } from "@/lib/date";
-import { bodyTodayFor } from "@/lib/pms/lifeStage";
+import { bodyTodayFor, cycleFor } from "@/lib/pms/lifeStage";
 
 const ROWS = [
   { key: "ovary", icon: "🥚", label: "난소" },
@@ -23,6 +26,14 @@ export function BodyScreen() {
   const today = useToday();
   const data = useAppData();
   const body = useMemo(() => (today ? bodyTodayFor(data, today) : null), [data, today]);
+  // 나의 패턴: the user's own pre-period window (records → recaps → what she told us), for the 주기 바
+  const mine = useMemo<MyPattern | null>(() => {
+    if (!today) return null;
+    const info = cycleFor(data, today);
+    const fc = forecastPms(data, info, analysePms(data.periodDays, data.symptoms, today, info.nextStart));
+    if (fc.onset == null || !fc.onsetSource) return null;
+    return { onset: fc.onset, source: SOURCE_LABEL[fc.onsetSource], symptoms: fc.symptoms.map((x) => SYMPTOM_LABEL[x.id]) };
+  }, [data, today]);
   const [preview, setPreview] = useState<BodyPhase | null>(null);
   if (!today) return <SubPage title="오늘 몸속에서는">{null}</SubPage>;
 
@@ -57,7 +68,7 @@ export function BodyScreen() {
         </section>
 
         {/* 주기 바: where today sits in the whole cycle; tap a part to look at it */}
-        <CycleBar body={body} selected={phase} onSelect={(p) => setPreview(p === body.phase ? null : p)} />
+        <CycleBar body={body} mine={mine} selected={phase} onSelect={(p) => setPreview(p === body.phase ? null : p)} />
 
         {/* 루나 — Selly's cycle friend, in this phase's look */}
         <section className="flex items-center gap-3 rounded-[24px] bg-[#f6f0fb] px-3 py-2.5" aria-label="루나">
