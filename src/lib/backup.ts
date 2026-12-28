@@ -96,7 +96,7 @@ function cleanDaily(v: unknown): DailyLog | null {
 
 export type ParsedBackup = Pick<
   AppData,
-  "entries" | "periodDays" | "progress" | "daily" | "symptoms" | "cycleContext" | "dayTags" | "pmsProfile" | "cycleRecaps" | "water" | "supplements" | "suppLog" | "meals" | "consult" | "wishes" | "checkins" | "careLog" | "lateChecks" | "predictionLog" | "letterBox" | "plan" | "kindLog" | "breathLog"
+  "entries" | "periodDays" | "progress" | "daily" | "symptoms" | "cycleContext" | "dayTags" | "pmsProfile" | "cycleRecaps" | "water" | "supplements" | "suppLog" | "meals" | "consult" | "visitQuestions" | "wishes" | "checkins" | "careLog" | "lateChecks" | "predictionLog" | "letterBox" | "plan" | "kindLog" | "breathLog"
 >;
 
 /** Validates an untrusted meal day: known slots and food ids only. */
@@ -314,6 +314,9 @@ export function parseBackup(
       const m = cleanMealDay(v);
       if (m) meals[k] = m;
     }
+  const visitQuestions = Array.isArray(raw.visitQuestions)
+    ? raw.visitQuestions.slice(0, 3).map((q) => (typeof q === "string" ? q.slice(0, 80) : ""))
+    : [];
   let consult: ParsedBackup["consult"];
   if (isObj(raw.consult) && Array.isArray(raw.consult.questions)) {
     const questions = raw.consult.questions.filter((q): q is string => (CONSULT_QUESTIONS as readonly string[]).includes(q as string));
@@ -364,7 +367,7 @@ export function parseBackup(
   }
   return {
     ok: true,
-    data: { entries, periodDays, progress, daily, symptoms, cycleContext, dayTags, pmsProfile, cycleRecaps, water, supplements, suppLog, meals, consult, ...(wishes.length ? { wishes } : {}), ...(checkins.length ? { checkins } : {}), ...(careLog.length ? { careLog } : {}), ...(lateChecks.length ? { lateChecks } : {}), ...(predictionLog.length ? { predictionLog } : {}), ...(letterItems.length ? { letterBox: { items: letterItems } } : {}), ...(Object.keys(cleanPlan(raw.plan)).length ? { plan: cleanPlan(raw.plan) } : {}), ...(cleanKindLog(raw.kindLog).length ? { kindLog: cleanKindLog(raw.kindLog) } : {}), ...(cleanBreathLog(raw.breathLog).length ? { breathLog: cleanBreathLog(raw.breathLog) } : {}) },
+    data: { entries, periodDays, progress, daily, symptoms, cycleContext, dayTags, pmsProfile, cycleRecaps, water, supplements, suppLog, meals, consult, ...(visitQuestions.some((q) => q.trim()) ? { visitQuestions } : {}), ...(wishes.length ? { wishes } : {}), ...(checkins.length ? { checkins } : {}), ...(careLog.length ? { careLog } : {}), ...(lateChecks.length ? { lateChecks } : {}), ...(predictionLog.length ? { predictionLog } : {}), ...(letterItems.length ? { letterBox: { items: letterItems } } : {}), ...(Object.keys(cleanPlan(raw.plan)).length ? { plan: cleanPlan(raw.plan) } : {}), ...(cleanKindLog(raw.kindLog).length ? { kindLog: cleanKindLog(raw.kindLog) } : {}), ...(cleanBreathLog(raw.breathLog).length ? { breathLog: cleanBreathLog(raw.breathLog) } : {}) },
   };
 }
 
@@ -424,6 +427,7 @@ export function mergeBackup(cur: AppData, inc: ParsedBackup): AppData {
     suppLog,
     meals,
     consult: cur.consult ?? inc.consult,
+    visitQuestions: cur.visitQuestions ?? inc.visitQuestions,
     wishes: inc.wishes ? mergeWishes(cur.wishes ?? [], inc.wishes) : cur.wishes,
     checkins: inc.checkins ? mergeCheckIns(cur.checkins ?? [], inc.checkins) : cur.checkins,
     plan: inc.plan ? Object.fromEntries([...new Set([...Object.keys(cur.plan ?? {}), ...Object.keys(inc.plan)])].map((k) => { const a = cur.plan?.[k]; const b = inc.plan![k]; return [k, !a || (b && b.updatedAt > a.updatedAt) ? b : a]; })) : cur.plan,

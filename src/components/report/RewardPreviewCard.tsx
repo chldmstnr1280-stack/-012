@@ -41,9 +41,12 @@ export function RewardPreviewCard({ data, today }: { data: AppData; today: DateK
             최근 14일 중 {SUMMARY_DAYS}일이 모이면 <b className="text-ink-700">진료실 한 장 요약</b>을 만들 수 있어요 · {SUMMARY_DAYS - p.last14}일 남았어요
           </p>
           <Dots n={p.last14} of={SUMMARY_DAYS} />
+          <Link href="/report/summary" className="mt-2 inline-block text-[12px] font-bold text-sage-700 underline underline-offset-2">
+            지금 기록으로 미리 보기 ›
+          </Link>
         </>
       ) : (
-        <Link href="/report/clinical" className="mt-2 inline-block rounded-full bg-sage-50 px-3.5 py-1.5 text-[12.5px] font-bold text-sage-700">
+        <Link href="/report/summary" className="mt-2 inline-block rounded-full bg-sage-50 px-3.5 py-1.5 text-[12.5px] font-bold text-sage-700">
           📄 진료실 한 장 요약 보기 ›
         </Link>
       )}

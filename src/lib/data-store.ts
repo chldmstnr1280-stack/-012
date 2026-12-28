@@ -162,6 +162,8 @@ export interface AppData {
   meals: Record<DateKey, MealDay>;
   /** questions to bring to a pharmacist/doctor (picked from a list, plus one of my own) */
   consult?: { questions: string[]; custom?: string };
+  /** 진료실 한 장 요약: up to 3 questions for the next visit, in my own words (this device and the backup file only) */
+  visitQuestions?: string[];
   /** 셀리와 소망 빌기 (this device and the backup file only) */
   wishes?: Wish[];
   /** PMS 돌봄 모드 · 생리 지연 돌봄: what was chosen and whether it helped (device + backup file) */
@@ -409,6 +411,18 @@ export function setCycleRecap(start: DateKey, r: Omit<CycleRecap, "updatedAt"> |
 
 export function setConsult(c: { questions: string[]; custom?: string }) {
   setData((d) => ({ ...d, consult: { questions: c.questions, ...(c.custom?.trim() ? { custom: c.custom.trim().slice(0, 120) } : {}) } }));
+}
+
+export const VISIT_QUESTION_MAX = 80;
+/** 다음 진료 때 묻고 싶은 질문 — 3 lines at most, trimmed; empty lines are kept as "" so positions stay put */
+export function setVisitQuestions(lines: string[]) {
+  const clean = lines.slice(0, 3).map((l) => l.slice(0, VISIT_QUESTION_MAX));
+  setData((d) => {
+    const next = { ...d };
+    if (clean.some((l) => l.trim())) next.visitQuestions = clean;
+    else delete next.visitQuestions;
+    return next;
+  });
 }
 
 /** Sets one meal (null clears it); an empty day is removed. */
