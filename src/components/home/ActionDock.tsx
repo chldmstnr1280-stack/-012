@@ -7,10 +7,26 @@ import { JournalIcon, LotusIcon, WateringCanIcon } from "@/components/ui/icons";
 const sideCls =
   "glass flex h-[60px] w-[72px] flex-col items-center justify-center gap-0.5 rounded-[20px] text-[11.5px] font-bold text-ink-700 transition active:scale-95";
 
-export function ActionDock({ onBreathe, onCare }: { onBreathe: () => void; onCare: () => void }) {
+/**
+ * The three things to do on the home screen. Until something is recorded today,
+ * 기록하기 gets a small "30초면 충분해요" tag and a soft ring, so a first-time
+ * visitor sees the one easy thing to do (no badge count, no warning).
+ */
+export function ActionDock({ onBreathe, onCare, nudge }: { onBreathe: () => void; onCare: () => void; nudge?: boolean }) {
   return (
     <div className="relative flex items-center justify-between px-6">
-      <Link href="/today" className={sideCls}>
+      <Link href="/today" aria-label={nudge ? "기록하기, 30초면 충분해요" : "기록하기"} className={`${sideCls} relative ${nudge ? "ring-2 ring-[#f2c4c8]/90 ring-offset-2 ring-offset-transparent" : ""}`}>
+        {nudge && (
+          <motion.span
+            aria-hidden
+            className="absolute -top-[26px] left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full bg-white px-2.5 py-1 text-[10.5px] font-bold text-[#b9727b] shadow-[0_6px_14px_-8px_rgba(150,90,100,0.6)]"
+            initial={{ opacity: 0, y: 4 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.6, duration: 0.4 }}
+          >
+            30초면 충분해요
+          </motion.span>
+        )}
         <JournalIcon size={24} />
         기록하기
       </Link>

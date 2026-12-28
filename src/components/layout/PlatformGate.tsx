@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { IS_TOSS } from "@/lib/platform";
+import { AppSkeleton } from "@/components/ui/Skeleton";
 
 /**
  * Toss build: render the app only after the stored records are restored from
@@ -24,5 +25,5 @@ export function PlatformGate({ children }: { children: React.ReactNode }) {
       stop?.();
     };
   }, []);
-  return ready ? <>{children}</> : <div className="h-full bg-cream-50" aria-busy="true" />;
+  return ready ? <>{children}</> : <AppSkeleton />;
 }

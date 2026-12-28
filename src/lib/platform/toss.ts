@@ -11,15 +11,19 @@ import { onPersist, PERSISTED_KEYS } from "./index";
 export async function hydrateFromToss(): Promise<void> {
   try {
     const { Storage } = await import("@apps-in-toss/web-framework");
-    for (const key of PERSISTED_KEYS) {
-      const native = await Storage.getItem(key);
-      if (native != null) localStorage.setItem(key, native);
-      else {
-        // first run inside Toss after a web session in the same WebView: keep what's there
-        const local = localStorage.getItem(key);
-        if (local != null) await Storage.setItem(key, local);
-      }
-    }
+    // read every key at once: the app waits on this before it shows anything
+    const natives = await Promise.all(PERSISTED_KEYS.map((key) => Storage.getItem(key)));
+    await Promise.all(
+      PERSISTED_KEYS.map(async (key, i) => {
+        const native = natives[i];
+        if (native != null) localStorage.setItem(key, native);
+        else {
+          // first run inside Toss after a web session in the same WebView: keep what's there
+          const local = localStorage.getItem(key);
+          if (local != null) await Storage.setItem(key, local);
+        }
+      }),
+    );
   } catch {
     // no Toss bridge: localStorage only
   }

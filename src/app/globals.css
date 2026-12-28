@@ -239,3 +239,15 @@ button {
     animation: none;
   }
 }
+
+/* skeleton: a slow, soft glow while a screen gets ready (no motion when reduced) */
+@keyframes ds-skeleton {
+  0%, 100% { opacity: 0.55; }
+  50% { opacity: 1; }
+}
+.ds-skeleton {
+  animation: ds-skeleton 1.6s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .ds-skeleton { animation: none; }
+}

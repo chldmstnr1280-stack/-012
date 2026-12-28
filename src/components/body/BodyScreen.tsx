@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
+import { SkeletonCards } from "@/components/ui/Skeleton";
 import { SubPage } from "@/components/screens/SubPage";
 import { BodyScene } from "./BodyScene";
 import { CycleBar, type MyPattern } from "./CycleBar";
@@ -36,7 +37,12 @@ export function BodyScreen() {
     return { onset: fc.onset, source: SOURCE_LABEL[fc.onsetSource], symptoms: fc.symptoms.map((x) => SYMPTOM_LABEL[x.id]) };
   }, [data, today]);
   const [preview, setPreview] = useState<BodyPhase | null>(null);
-  if (!today) return <SubPage title="오늘 몸속에서는">{null}</SubPage>;
+  if (!today)
+    return (
+      <SubPage title="오늘 몸속에서는">
+        <SkeletonCards />
+      </SubPage>
+    );
 
   if (!body)
     return (

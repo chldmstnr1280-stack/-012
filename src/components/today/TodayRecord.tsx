@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { motion } from "motion/react";
 import { Check, ChevronRight } from "lucide-react";
+import { SkeletonCards } from "@/components/ui/Skeleton";
 import { SubPage } from "@/components/screens/SubPage";
 import { PmsMoodNote } from "@/components/body/PmsMoodNote";
 import { SpottingPicker } from "@/components/pms/SpottingPicker";
@@ -38,7 +39,12 @@ export function TodayRecord() {
   const router = useRouter();
   const { completeTask, showToast, react } = useSelly();
   const [more, setMore] = useState(false);
-  if (!today) return <SubPage title="오늘 기록">{null}</SubPage>;
+  if (!today)
+    return (
+      <SubPage title="오늘 기록">
+        <SkeletonCards />
+      </SubPage>
+    );
 
   const entry = data.entries[today];
   const day = data.symptoms[today];

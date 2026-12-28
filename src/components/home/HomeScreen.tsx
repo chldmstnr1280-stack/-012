@@ -59,6 +59,7 @@ import { LevelCard } from "./LevelCard";
 import { SpeechBubble } from "./SpeechBubble";
 import { bodyTodayFor, isPost } from "@/lib/pms/lifeStage";
 import { ActionDock } from "./ActionDock";
+import { recordedToday } from "@/lib/today/quickRecord";
 import { CareSheet } from "./CareSheet";
 
 const nowMs = () => Date.now();
@@ -876,6 +877,7 @@ export function HomeScreen() {
             ) : (
               <motion.div key="dock" className="relative" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 20 }}>
                 <ActionDock
+                  nudge={!!today && !recordedToday(appData, today)}
                   onBreathe={startBreathing}
                   onCare={() => {
                     setWeatherOpen(false);
