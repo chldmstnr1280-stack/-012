@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
+import { RewardPreviewCard } from "./RewardPreviewCard";
 import { SubPage } from "@/components/screens/SubPage";
 import { SegmentedTabs } from "@/components/ui/SegmentedTabs";
 import { SectionCard } from "@/components/ui/SectionCard";
@@ -49,6 +50,7 @@ export function ReportScreen() {
           ]}
         />
         {data.demo && <DemoBanner />}
+        {today && kind !== "pms" && <RewardPreviewCard data={data} today={today} />}
         {today && <CareSignalCard data={data} today={today} />}
 
         {kind === "pms" && today ? (

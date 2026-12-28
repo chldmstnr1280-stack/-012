@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { motion } from "motion/react";
 import { Check, ChevronRight } from "lucide-react";
 import { SkeletonCards } from "@/components/ui/Skeleton";
+import { recordProgress, returnLine } from "@/lib/retention";
 import { SubPage } from "@/components/screens/SubPage";
 import { PmsMoodNote } from "@/components/body/PmsMoodNote";
 import { SpottingPicker } from "@/components/pms/SpottingPicker";
@@ -53,6 +54,8 @@ export function TodayRecord() {
   const items = symptomsToShow(data, today, full || more);
   const rated = Object.values(day?.scores ?? {}).filter((v) => (v ?? 0) >= 1).length;
   const tap = () => playSfx("tap");
+  // back after a few days away: one kind line (gone once anything is tapped today)
+  const welcome = returnLine(recordProgress(data, today), recordedToday(data, today));
 
   const done = () => {
     if (!recordedToday(data, today)) {
@@ -71,6 +74,11 @@ export function TodayRecord() {
         <p className="px-1 text-center text-[12.5px] text-ink-500">
           {formatShort(today)} · 아는 것만 톡톡, 30초면 충분해요. 누르는 대로 저장돼요.
         </p>
+        {welcome && (
+          <p role="status" className="mx-auto break-keep rounded-2xl bg-sage-50 px-3.5 py-1.5 text-center text-[12.5px] font-bold text-sage-700">
+            🌱 {welcome}
+          </p>
+        )}
 
         {/* 1. period */}
         <Card title="생리">
