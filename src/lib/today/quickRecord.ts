@@ -147,6 +147,29 @@ export function setMeds(date: DateKey, patch: { doses?: MedDoses; kind?: MedKind
   writeDay(date, next);
 }
 
+/**
+ * How many things were filled in on a day (for the anonymous "record complete"
+ * count): mood, each condition, each symptom rated, impact, period, flow,
+ * spotting, painkillers, "no symptoms". Only a number — never which ones.
+ */
+export function recordItemCount(data: AppData, date: DateKey): number {
+  const e = data.entries[date];
+  const s = data.symptoms[date];
+  let n = 0;
+  if (e?.mood != null) n++;
+  n += Object.keys(e?.condition ?? {}).length;
+  if (s) {
+    n += Object.values(s.scores).filter((v) => (v ?? 0) >= 1).length;
+    n += Object.keys(s.impact).length;
+    if (s.none) n++;
+    if (s.flow) n++;
+    if (s.spotting) n++;
+    if (s.meds) n++;
+  }
+  if (data.periodDays.includes(date)) n++;
+  return n;
+}
+
 /** anything recorded today through this screen (for the daily growth) */
 export function recordedToday(data: AppData, date: DateKey): boolean {
   const e = data.entries[date];

@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { logEvent } from "@/lib/analytics/events";
 import { createPortal } from "react-dom";
 import { ChevronLeft, FileDown, ImageDown, Printer } from "lucide-react";
 import { formatMonthDay, useToday } from "@/lib/date";
@@ -40,6 +41,7 @@ export function OnePageSummary() {
   const [saving, setSaving] = useState<"png" | "pdf" | null>(null);
   const paperRef = useRef<HTMLDivElement>(null);
   const s = useMemo(() => (today ? buildOnePage(data, today, range) : null), [data, today, range]);
+  useEffect(() => logEvent("summary_preview_view", { oncePerDay: true }), []);
   const lines = [0, 1, 2].map((i) => data.visitQuestions?.[i] ?? "");
 
   if (!mounted || !today || !s) return null;
@@ -47,6 +49,7 @@ export function OnePageSummary() {
   const save = async (kind: "png" | "pdf") => {
     const el = paperRef.current;
     if (!el || saving) return;
+    logEvent("summary_export_click");
     setSaving(kind);
     await new Promise((r) => setTimeout(r, 30));
     try {
@@ -89,7 +92,10 @@ export function OnePageSummary() {
             <FileDown size={16} /> {saving === "pdf" ? "만드는 중…" : "PDF"}
           </button>
           {!IS_TOSS && hasFeature("print") && (
-            <button type="button" aria-label="인쇄" onClick={() => window.print()} className="grid h-10 w-10 place-items-center rounded-full bg-white text-ink-500">
+            <button type="button" aria-label="인쇄" onClick={() => {
+                logEvent("summary_export_click");
+                window.print();
+              }} className="grid h-10 w-10 place-items-center rounded-full bg-white text-ink-500">
               <Printer size={18} />
             </button>
           )}

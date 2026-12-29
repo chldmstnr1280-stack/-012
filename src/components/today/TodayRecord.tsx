@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { logEvent } from "@/lib/analytics/events";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { motion } from "motion/react";
@@ -20,7 +21,7 @@ import { useAppData, type ConditionKey, type Level5 } from "@/lib/data-store";
 import { formatShort, useToday } from "@/lib/date";
 import { useSelly } from "@/lib/selly-store";
 import { playSfx } from "@/lib/sound/sfx";
-import { cycleSymptom, fullSymptomSet, recordedToday, setCondition, setDailyImpact, setFlow, setMood, setNoSymptoms, setOnPeriod, symptomsToShow } from "@/lib/today/quickRecord";
+import { cycleSymptom, fullSymptomSet, recordItemCount, recordedToday, setCondition, setDailyImpact, setFlow, setMood, setNoSymptoms, setOnPeriod, symptomsToShow } from "@/lib/today/quickRecord";
 
 const BODY_ROWS: { key: ConditionKey; label: string; low: string; high: string }[] = [
   { key: "sleep", label: "어젯밤 잠", low: "거의 못 잤어", high: "푹 잤어" },
@@ -40,6 +41,7 @@ export function TodayRecord() {
   const router = useRouter();
   const { completeTask, showToast, react } = useSelly();
   const [more, setMore] = useState(false);
+  useEffect(() => logEvent("today_record_start", { oncePerDay: true }), []);
   if (!today)
     return (
       <SubPage title="오늘 기록">
@@ -62,6 +64,7 @@ export function TodayRecord() {
       showToast("하나만 골라도 괜찮아요");
       return;
     }
+    logEvent("today_record_complete", { count: recordItemCount(data, today) });
     const { exp } = completeTask("record");
     showToast(exp ? `오늘 기록을 담았어요 · 성장 +${exp}` : "오늘 기록을 담았어요");
     react("cheer");
@@ -163,6 +166,7 @@ export function TodayRecord() {
             on={!!day?.none}
             onClick={() => {
               tap();
+              if (!day?.none) logEvent("zero_symptom_tap");
               setNoSymptoms(today, !day?.none);
             }}
             wide

@@ -59,6 +59,7 @@ import { LevelCard } from "./LevelCard";
 import { SpeechBubble } from "./SpeechBubble";
 import { bodyTodayFor, isPost } from "@/lib/pms/lifeStage";
 import { ActionDock } from "./ActionDock";
+import { logEvent } from "@/lib/analytics/events";
 import { recordedToday } from "@/lib/today/quickRecord";
 import { CareSheet } from "./CareSheet";
 
@@ -499,6 +500,8 @@ export function HomeScreen() {
     }
     const action = pendingAction.current;
     const visit = registerVisit();
+    if (visit === "first") logEvent("onboarding_view");
+    else if (visit === "longAway") logEvent("return_after_gap");
     const game = readGame();
     const back = game.pendingReturn;
     if (back) updateGame(() => ({ pendingReturn: null }));
@@ -864,6 +867,7 @@ export function HomeScreen() {
                   <BreathingPanel
                     onStop={() => endBreathing(false)}
                     onComplete={(m) => {
+                      logEvent("breathing_complete");
                       // one more question before the breath is saved and celebrated
                       breathRun.current.minutes = m;
                       breathRun.current.finished = true;
