@@ -7,8 +7,9 @@ import { getEngine, onDuck, resume, setBusVolume, suspend, unlock } from "@/lib/
 import { activeNatureLayers, setNatureDuck, setNatureScene, setNatureVolume } from "@/lib/sound/nature";
 import { useAmbience } from "@/lib/game/ambience";
 import { natureOn, natureVolume, useGardenWeather } from "@/lib/garden/weather";
-import { setCarol, setMusicCalm, setMusicVolume, startMusic, stopMusic } from "@/lib/sound/music";
+import { setMusicBox, setMusicCalm, setMusicVolume, startMusic, stopMusic } from "@/lib/sound/music";
 import { christmasOn } from "@/lib/garden/christmas";
+import { newYearOn } from "@/lib/garden/newYear";
 import { useToday } from "@/lib/date";
 import { playSfx, setSfxEnabled } from "@/lib/sound/sfx";
 
@@ -58,10 +59,11 @@ export function SoundInit() {
 
   // 크리스마스: the music box plays carols (Silent Night, Jingle Bells)
   const today = useToday();
-  const carol = christmasOn(prefs, today);
+  // 새해: 석별의 정 · 환희의 송가 (the new year wins if both are switched on)
+  const box = newYearOn(prefs, today) ? "newYear" : christmasOn(prefs, today) ? "carols" : null;
   useEffect(() => {
-    setCarol(carol);
-  }, [carol]);
+    setMusicBox(box);
+  }, [box]);
 
   // nature sounds follow the greenhouse weather and time — only after the first tap
   const natureWanted = natureOn(prefs);

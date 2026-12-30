@@ -3,13 +3,14 @@ import { fromKey, type DateKey } from "@/lib/date";
 
 /**
  * 크리스마스 온실 — a tree in the greenhouse and music-box carols.
- * "auto" (default): from 20 November to 31 December. "on" / "off": always / never.
+ * "auto" (default): from 20 November to 25 December (then the 새해 온실 takes over).
+ * "on" / "off": always / never.
  */
 export type ChristmasPref = "auto" | "on" | "off";
 
 export function inChristmasSeason(d = new Date()): boolean {
   const m = d.getMonth() + 1;
-  return (m === 11 && d.getDate() >= 20) || m === 12;
+  return (m === 11 && d.getDate() >= 20) || (m === 12 && d.getDate() <= 25);
 }
 
 /** `today` comes from the device clock after mount (null while prerendering → off) */

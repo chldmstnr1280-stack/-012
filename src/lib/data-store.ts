@@ -211,6 +211,8 @@ export interface Prefs {
   patterns?: boolean;
   /** 크리스마스 온실 (트리 · 오르골 캐럴): "auto" = 20 Nov – 31 Dec */
   christmas?: import("@/lib/garden/christmas").ChristmasPref;
+  /** 새해 온실 (2027 달력 · 해돋이 창가 · 새해 오르골) */
+  newYear?: import("@/lib/garden/newYear").NewYearPref;
   /** 셀리의 편지: how often, from what hour, which topics */
   letters?: Partial<import("@/lib/letters/engine").LetterPrefs>;
 }

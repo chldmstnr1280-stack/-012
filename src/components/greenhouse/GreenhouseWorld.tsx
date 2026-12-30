@@ -12,6 +12,7 @@ import { useSelly } from "@/lib/selly-store";
 import { toScreen, toWorld, type WorldLayout } from "@/lib/game/world";
 import { DOOR_RECT } from "@/data/greenhouseWorld";
 import { TimeLighting } from "./TimeLighting";
+import { NewYearPage, SunriseWindow } from "./NewYear";
 import { ChristmasTree } from "./ChristmasTree";
 import { PhotoFrame } from "./PhotoFrame";
 import { Luna } from "./Luna";
@@ -83,6 +84,9 @@ interface Props {
   lights?: number;
   /** 크리스마스 온실: show the tree */
   christmas?: boolean;
+  /** 새해 온실: the year on the calendar page (null = off) */
+  newYear?: number | null;
+  onSunrise?: () => void;
   onTree?: () => void;
   /** the latest walk photo hung on the wall (→ 산책 기록실) */
   framePhoto?: { src: string; count: number } | null;
@@ -92,7 +96,7 @@ interface Props {
   lunaHidden?: boolean;
 }
 
-export function GreenhouseWorld({ layout, brain, size, breathing, haloScale, haloOpacity, onTouchSelly, onObject, moodDays, onDoor, doorGlow, finds, petals, tod, flowers, deco, decorating, activeSlot, onSlot, weather, season, lights = 0, christmas = false, onTree, framePhoto, onFrame, onLunaPlay, lunaHidden }: Props) {
+export function GreenhouseWorld({ layout, brain, size, breathing, haloScale, haloOpacity, onTouchSelly, onObject, moodDays, onDoor, doorGlow, finds, petals, tod, flowers, deco, decorating, activeSlot, onSlot, weather, season, lights = 0, christmas = false, newYear = null, onSunrise, onTree, framePhoto, onFrame, onLunaPlay, lunaHidden }: Props) {
   const { body, state, facing, spot } = brain;
   const reduceMotion = useReducedMotion();
   // watching the rain/snow: her eyes follow the drops, slowly left and right
@@ -139,11 +143,13 @@ export function GreenhouseWorld({ layout, brain, size, breathing, haloScale, hal
       )}
 
       <WeatherOutside weather={weather} season={season} tod={tod} layout={L} />
+      {newYear != null && <SunriseWindow layout={L} tod={tod} disabled={breathing || decorating} onTap={onSunrise} />}
       <WeatherGlass weather={weather} season={season} tod={tod} layout={L} />
       <Door layout={L} glow={doorGlow} disabled={breathing} onTap={onDoor} />
       <GardenFinds layout={L} finds={finds} />
       <MoodGarden layout={L} flowers={flowers} />
       <Decorations layout={L} deco={deco} decorating={decorating} activeSlot={activeSlot} onSlot={onSlot} />
+      {newYear != null && <NewYearPage layout={L} year={newYear} />}
       {christmas && <ChristmasTree layout={L} disabled={breathing || decorating} onTap={() => onTree?.()} />}
       {framePhoto && <PhotoFrame layout={L} src={framePhoto.src} count={framePhoto.count} disabled={breathing || decorating} onTap={() => onFrame?.()} />}
       <Luna layout={L} disabled={breathing || decorating} hidden={lunaHidden} onPlay={onLunaPlay} />

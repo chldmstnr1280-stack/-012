@@ -19,7 +19,7 @@ import { computeLayout, type WorldLayout } from "@/lib/game/world";
 import { readGame, registerVisit, updateGame, type FindKind } from "@/lib/game/gameStore";
 import { useAmbience } from "@/lib/game/ambience";
 import { plantedFlowers } from "@/lib/garden";
-import { useToday } from "@/lib/date";
+import { fromKey, useToday } from "@/lib/date";
 import { WALK_LINES } from "@/data/walkingPrompts";
 import { WalkInvite } from "./WalkInvite";
 import { SellyMenu, type SellyMenuAction } from "./SellyMenu";
@@ -36,6 +36,7 @@ import type { CareAction, PickedSuggestion } from "@/data/careSuggestions";
 import { getData, setPeriodDays, setPrefs } from "@/lib/data-store";
 import { showStartPrompt } from "@/lib/pms/late";
 import { TREE_LINES, christmasOn } from "@/lib/garden/christmas";
+import { SUNRISE_LINES, newYearOf, newYearOn } from "@/lib/garden/newYear";
 import { listPhotos } from "@/lib/walk/photos";
 import { BodyCard } from "@/components/body/BodyCard";
 import { PLAY_EXP, lunaScene } from "@/lib/body/lunaPlay";
@@ -654,6 +655,12 @@ export function HomeScreen() {
             finds={finds}
             lights={lights}
             christmas={christmasOn(appData.prefs, today)}
+            newYear={today && newYearOn(appData.prefs, today) ? newYearOf(fromKey(today)) : null}
+            onSunrise={() => {
+              playSfx("cheer");
+              react("cheer");
+              brainRef.current.say(SUNRISE_LINES[Math.floor(Math.random() * SUNRISE_LINES.length)], 4200);
+            }}
             framePhoto={framePhoto}
             onLunaPlay={playWithLuna}
             lunaHidden={talking}

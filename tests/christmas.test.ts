@@ -37,7 +37,7 @@ const jw = carolEvents(CAROLS[3]).events.filter((e) => e.kind === "melody").map(
 ok(jw.slice(0, 8).join() === "72,71,69,67,65,64,62,60" && jw[jw.length - 1] === 60, "joy to the world shape " + jw.slice(0, 8));
 ok(CAROLS.length === 4, "four carols");
 
-ok(inChristmasSeason(new Date(2026, 10, 27)) && inChristmasSeason(new Date(2026, 11, 31)), "season: late Nov and December");
+ok(inChristmasSeason(new Date(2026, 10, 27)) && inChristmasSeason(new Date(2026, 11, 25)) && !inChristmasSeason(new Date(2026, 11, 26)), "season: 20 Nov – 25 Dec (then the new year)");
 ok(!inChristmasSeason(new Date(2026, 10, 19)) && !inChristmasSeason(new Date(2027, 0, 1)), "season ends with the year");
 ok(christmasOn({}, "2026-12-24") && !christmasOn({ christmas: "off" }, "2026-12-24") && christmasOn({ christmas: "on" }, "2026-07-01") && !christmasOn({ christmas: "on" }, null), "pref auto/on/off; nothing while prerendering");
 ok(TREE_LINES.length >= 3, "tree lines");

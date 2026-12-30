@@ -1,7 +1,7 @@
 "use client";
 
 import { getEngine, midi, setBusVolume, tone } from "./engine";
-import { CAROLS, carolEvents, type CarolEvent } from "./carols";
+import { CAROLS, NEW_YEAR_SONGS, carolEvents, type Carol, type CarolEvent } from "./carols";
 
 /**
  * "온실 오르골" — gentle generative music.
@@ -29,6 +29,7 @@ let calm = false;
 let volume = 0.5;
 /** 오르골 캐럴 (Christmas): public-domain carols instead of the wandering melody */
 let carol = false;
+let songs: Carol[] = CAROLS;
 let carolIdx = 0;
 let carolStart = 0;
 let carolNext = 0;
@@ -37,7 +38,7 @@ const SONG_GAP = 3.5; // seconds between songs
 
 function carolTick(now: number) {
   if (!carolSong) {
-    carolSong = carolEvents(CAROLS[carolIdx % CAROLS.length]);
+    carolSong = carolEvents(songs[carolIdx % songs.length]);
     carolStart = Math.max(now + 0.3, carolStart);
     carolNext = 0;
   }
@@ -179,9 +180,14 @@ export function setMusicCalm(v: boolean) {
 }
 
 /** 오르골 캐럴 on/off (starts from the top of the next song) */
-export function setCarol(on: boolean) {
-  if (on === carol) return;
-  carol = on;
+/** the music box: Christmas carols, new-year songs, or off (the usual melody) */
+export function setMusicBox(kind: "carols" | "newYear" | null) {
+  const next = kind === "newYear" ? NEW_YEAR_SONGS : CAROLS;
+  if (!!kind === carol && next === songs) return;
+  carol = !!kind;
+  songs = next;
+  carolIdx = 0;
   carolSong = null;
   carolStart = 0;
 }
+export const setCarol = (on: boolean) => setMusicBox(on ? "carols" : null);

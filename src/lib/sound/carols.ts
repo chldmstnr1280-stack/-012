@@ -101,6 +101,54 @@ export const JOY_TO_THE_WORLD: Carol = {
 /** the order they play in, round and round */
 export const CAROLS: Carol[] = [SILENT_NIGHT, JINGLE_BELLS, O_TANNENBAUM, JOY_TO_THE_WORLD];
 
+/*
+ * 새해 오르골 — public-domain songs for the new year, same music-box parts:
+ *  - "Auld Lang Syne" / 석별의 정 — Scottish traditional melody, words Robert Burns 1788 (verse)
+ *  - "Ode to Joy" / 환희의 송가 — Ludwig van Beethoven, Symphony No. 9, 1824 (main theme)
+ */
+export const AULD_LANG_SYNE: Carol = {
+  id: "auld-lang-syne",
+  title: "석별의 정",
+  beat: 0.55,
+  beatsPerBar: 4,
+  bars: [
+    [[null, 3], [55, 1]],
+    [[60, 1.5], [60, 0.5], [60, 1], [64, 1]],
+    [[62, 1.5], [60, 0.5], [62, 1], [64, 1]],
+    [[60, 1.5], [60, 0.5], [64, 1], [67, 1]],
+    [[69, 3], [69, 1]],
+    [[67, 1.5], [64, 0.5], [64, 1], [60, 1]],
+    [[62, 1.5], [60, 0.5], [62, 1], [64, 1]],
+    [[60, 1.5], [57, 0.5], [57, 1], [55, 1]],
+    [[60, 3], [null, 1]],
+  ],
+  chords: ["C", "C", "G", "C", "F", "C", "G", "F", "C"],
+};
+
+const JOY_A: Note[][] = [
+  [[64, 1], [64, 1], [65, 1], [67, 1]],
+  [[67, 1], [65, 1], [64, 1], [62, 1]],
+  [[60, 1], [60, 1], [62, 1], [64, 1]],
+];
+export const ODE_TO_JOY: Carol = {
+  id: "ode-to-joy",
+  title: "환희의 송가",
+  beat: 0.5,
+  beatsPerBar: 4,
+  bars: [
+    ...JOY_A, [[64, 1.5], [62, 0.5], [62, 2]],
+    ...JOY_A, [[62, 1.5], [60, 0.5], [60, 2]],
+    [[62, 1], [62, 1], [64, 1], [60, 1]],
+    [[62, 1], [64, 0.5], [65, 0.5], [64, 1], [60, 1]],
+    [[62, 1], [64, 0.5], [65, 0.5], [64, 1], [62, 1]],
+    [[60, 1], [62, 1], [55, 2]],
+    ...JOY_A, [[62, 1.5], [60, 0.5], [60, 2]],
+  ],
+  chords: ["C", "G", "C", "G", "C", "G", "C", "C", "G", "G", "G", "G7", "C", "G", "C", "C"],
+};
+
+export const NEW_YEAR_SONGS: Carol[] = [AULD_LANG_SYNE, ODE_TO_JOY];
+
 export interface CarolEvent {
   /** seconds from the start of the song */
   t: number;

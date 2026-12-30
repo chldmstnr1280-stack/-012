@@ -136,7 +136,32 @@ export function WeatherSheet({ open, onClose, onWeather }: { open: boolean; onCl
                 </button>
               ))}
             </div>
-            <p className="mt-1 text-[10.5px] text-ink-500">트리와 오르골 캐럴(고요한 밤 거룩한 밤 · 징글벨 · 오 탄넨바움 · 기쁘다 구주 오셨네) · 자동은 11월 20일~12월 31일 · 캐럴은 배경음악이 켜져 있을 때 나와요</p>
+            <p className="mt-1 text-[10.5px] text-ink-500">트리와 오르골 캐럴(고요한 밤 거룩한 밤 · 징글벨 · 오 탄넨바움 · 기쁘다 구주 오셨네) · 자동은 11월 20일~12월 25일 · 캐럴은 배경음악이 켜져 있을 때 나와요</p>
+          </div>
+
+          <div className="mt-2 rounded-[18px] border border-white bg-white/70 px-3 py-2">
+            <p className="text-[12.5px] font-bold text-ink-700">🌅 새해 온실</p>
+            <div className="mt-1 grid grid-cols-3 gap-1.5" role="radiogroup" aria-label="새해 온실">
+              {(
+                [
+                  ["auto", "자동"],
+                  ["on", "켜기"],
+                  ["off", "끄기"],
+                ] as const
+              ).map(([v, label]) => (
+                <button
+                  key={v}
+                  type="button"
+                  role="radio"
+                  aria-checked={(prefs.newYear ?? "auto") === v}
+                  onClick={() => setPrefs({ newYear: v })}
+                  className={`h-9 rounded-full text-[12.5px] font-bold ${(prefs.newYear ?? "auto") === v ? "bg-sage-500 text-white" : "bg-white text-ink-500"}`}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+            <p className="mt-1 text-[10.5px] text-ink-500">새해 달력, 해돋이 창가, 오르골(석별의 정 · 환희의 송가) · 자동은 12월 26일부터 설 연휴가 끝날 때까지 · 음악은 배경음악이 켜져 있을 때 나와요</p>
           </div>
         </motion.div>
       )}
