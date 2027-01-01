@@ -74,9 +74,14 @@ export function TodayRecord() {
   return (
     <SubPage title="오늘 기록">
       <div className="flex flex-col gap-3 pb-6">
-        <p className="px-1 text-center text-[12.5px] text-ink-500">
-          {formatShort(today)} · 아는 것만 톡톡, 30초면 충분해요. 누르는 대로 저장돼요.
-        </p>
+        {/* today's date + how it works: large, dark text on a solid card so it reads at a glance */}
+        <div className="rounded-[20px] border border-white bg-white/95 px-4 py-3 text-center shadow-[0_6px_18px_-12px_rgba(110,88,60,0.45)]">
+          <p className="text-[18px] font-bold leading-tight text-ink-700">
+            <time dateTime={today}>{formatShort(today)}</time>
+          </p>
+          <p className="mt-1 break-keep text-[14px] leading-snug text-ink-700">아는 것만 톡톡, 30초면 충분해요.</p>
+          <p className="mt-0.5 break-keep text-[13px] leading-snug text-[#5e5248]">누르는 대로 바로 저장돼요.</p>
+        </div>
         {welcome && (
           <p role="status" className="mx-auto break-keep rounded-2xl bg-sage-50 px-3.5 py-1.5 text-center text-[12.5px] font-bold text-sage-700">
             🌱 {welcome}
@@ -160,7 +165,7 @@ export function TodayRecord() {
         </Card>
 
         {/* 3. symptoms */}
-        <Card title="몸과 마음 증상" aside={<span className="text-[10.5px] text-ink-300">톡: 보통 → 심함 → 매우 심함 → 지우기</span>}>
+        <Card title="몸과 마음 증상" aside={<span className="break-keep text-[11.5px] text-ink-500">톡: 보통 → 심함 → 매우 심함 → 지우기</span>}>
           {full && <p className="mb-2 rounded-xl bg-[#fdf1f3] px-3 py-1.5 text-[11.5px] text-[#9c4f5d]">생리 전후라 표준 기록지(DRSP)의 모든 영역을 보여 드려요</p>}
           <Pill
             on={!!day?.none}
@@ -238,7 +243,7 @@ export function TodayRecord() {
                       </button>
                     ))}
                   </div>
-                  <div className="mt-0.5 flex justify-between px-0.5 text-[10.5px] text-ink-300">
+                  <div className="mt-0.5 flex justify-between px-0.5 text-[11.5px] text-ink-500">
                     <span>{r.low}</span>
                     <span>{r.high}</span>
                   </div>
@@ -265,7 +270,7 @@ export function TodayRecord() {
                 </button>
               ))}
             </div>
-            <p className="mt-1.5 text-[10.5px] text-ink-300">진료가 필요한지 볼 때 가장 중요한 질문이에요. 업무·관계처럼 나눠서 적으려면 ‘더 자세히’에서요.</p>
+            <p className="mt-1.5 break-keep text-[12px] leading-snug text-ink-500">진료가 필요한지 볼 때 가장 중요한 질문이에요. 업무·관계처럼 나눠서 적으려면 ‘더 자세히’에서요.</p>
           </Card>
         )}
 
@@ -275,7 +280,7 @@ export function TodayRecord() {
         <Link href="/record" className="flex items-center justify-center gap-1 text-[12.5px] text-ink-500">
           더 자세히 기록하기 (감정 꽃 · 메모 · 강도 · 하루 맥락) <ChevronRight size={14} />
         </Link>
-        <p className="px-2 text-center text-[10.5px] leading-relaxed text-ink-300">점수는 내가 느낀 정도예요. 진단이 아니에요. 기록은 이 기기에 저장돼요.</p>
+        <p className="break-keep px-2 text-center text-[12px] leading-relaxed text-ink-500">점수는 내가 느낀 정도예요. 진단이 아니에요. 기록은 이 기기에 저장돼요.</p>
       </div>
     </SubPage>
   );
